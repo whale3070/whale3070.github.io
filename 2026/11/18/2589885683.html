@@ -1,0 +1,587 @@
+
+
+  <!DOCTYPE html>
+  <html lang="zh-CN" data-default-color-scheme=&#34;dark&#34; >
+  <style>
+    .text1
+    {
+    text-shadow: 0px 0px 2px #f2f3f2;
+    }
+    </style>
+
+  <script>
+    // 强制内网 IP 识别为安全上下文
+    if (window.location.hostname !== 'localhost' && window.location.protocol === 'http:') {
+        // 尝试手动映射 crypto 属性
+        if (!window.crypto.subtle && window.crypto.webkitSubtle) {
+            window.crypto.subtle = window.crypto.webkitSubtle;
+        }
+    }
+    
+    // 终极补丁：如果还是没有 subtle，则创建一个占位符避免报错
+    // 提示：这通常能解决加载报错，但如果插件强依赖原生加密，建议执行下面的“降级”预判
+    if (!window.isSecureContext) {
+        console.warn('当前环境非安全上下文，正在尝试兼容内网加密解密...');
+    }
+</script>
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/null">
+  <link rel="icon" type="image/png" href="/null">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="description" content="">
+  <meta name="author" content="John Doe">
+  <meta name="keywords" content="">
+  <title>cissp-4 - whale3070&#39;s blog</title>
+
+  <link  rel="stylesheet" href="/css/bootstrap.min.css" />
+
+
+  <link  rel="stylesheet" href="/css/github-markdown.min.css" />
+  <link  rel="stylesheet" href="/lib/hint/hint.min.css" />
+
+  
+    
+    
+      
+      <link  rel="stylesheet" href="/js/styles/github-gist.min.css" />
+    
+  
+
+  
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_ba1fz6golrf.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_kmeydafke9r.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+<!-- 自定义样式保持在最底部 -->
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    var CONFIG = {"hostname":"whale3070.github.io","root":"/","version":"1.8.7","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":false},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"right","visible":"hover","icon":""},"progressbar":{"enable":false,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"copy_btn":true,"image_zoom":{"enable":false},"toc":{"enable":true,"headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":false,"onlypost":false},"web_analytics":{"enable":false,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null}}};
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<!-- SCRIPTS -->
+
+
+<script  src="/js/jquery.min.js" ></script>
+<script  src="/js/bootstrap.min.js" ></script>
+<script  src="/js/debouncer.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+<!-- Plugins -->
+
+
+
+
+  
+
+
+
+  <script  src="/js/tocbot.min.js" ></script>
+
+
+
+
+
+  <script  src="/js/anchor.min.js" ></script>
+
+
+
+  <script defer src="/js/clipboard.min.js" ></script>
+
+
+
+
+
+
+
+
+  <script  src="/js/local-search.js" ></script>
+  <script>
+    (function () {
+      var path = "/local-search.xml";
+      var inputArea = document.querySelector("#local-search-input");
+      inputArea.onclick = function () {
+        searchFunc(path, 'local-search-input', 'local-search-result');
+        this.onclick = null
+      }
+    })()
+  </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- 主题的启动项 保持在最底部 -->
+<script  src="/js/boot.js" ></script>
+
+
+<link rel="stylesheet" href="/pagefind/pagefind-ui.css">
+
+<div id="search" class="pagefind-search"></div>
+
+<script src="/pagefind/pagefind-ui.js"></script>
+<script>
+  window.addEventListener("DOMContentLoaded", () => {
+    if (!window.PagefindUI) {
+      console.error("PagefindUI not found. Check /pagefind/pagefind-ui.js");
+      return;
+    }
+    new PagefindUI({
+      element: "#search",
+      showSubResults: true
+    });
+  });
+</script>
+
+
+
+    <body>
+      <header style="height: 70vh;">
+        <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand"
+       href="/">&nbsp;<strong>InfoSec learning</strong>&nbsp;</a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                首页
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                归档
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                分类
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                关于
+              </a>
+            </li>
+          
+        
+		<li class="nav-item">
+          <a class="nav-link" href="/nav/">
+            <i class="iconfont icon-category-fill"></i>
+            <span>导航</span>
+          </a>
+        </li>
+		<li class="nav-item">
+          <a class="nav-link" href="/thought-map/">
+            <i class="iconfont icon-planet"></i>
+            <span>思想星系</span>
+          </a>
+        </li>
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" data-toggle="modal" data-target="#modalSearch">&nbsp;<i
+                class="iconfont icon-search"></i>&nbsp;</a>
+          </li>
+        
+        
+          
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+          <div class="banner" id="banner" false
+            style="background: url('/img/default.png') no-repeat center center;
+              background-size: cover;">
+              <div class="full-bg-img">
+                <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+                  <div class="page-header text-center fade-in-up">
+                    <span class="h2 text1" id="subtitle" title="cissp-4">
+                      
+                        cissp-4
+                      
+                    </span>
+        
+                    
+                      <div class="mt-3">
+  
+  
+    <span class="post-meta">
+      <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+      <time datetime="2026-11-18 09:30" pubdate>
+        2026年11月18日 上午
+      </time>
+    </span>
+  
+</div>
+
+<div class="mt-1">
+  
+    
+    <span class="post-meta mr-2">
+      <i class="iconfont icon-chart"></i>
+      2.5k 字
+    </span>
+  
+
+  
+    
+    <span class="post-meta mr-2">
+      <i class="iconfont icon-clock-fill"></i>
+      
+      
+      26
+       分钟
+    </span>
+  
+
+  
+  
+</div>
+
+                    
+                  </div>
+                    
+                  </div>
+                  
+                </div>
+              </div>
+          </div>
+      </header>
+
+      <main>
+        
+          
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="d-none d-lg-block col-lg-2"></div>
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div class="py-5" id="board">
+          <article class="post-content mx-auto" data-pagefind-body>
+            <h1 style="display: none">cissp-4</h1>
+            
+            <div class="markdown-body">
+              <p>AI是人类文明的影子。<br>    —— from whale3070<br>    2026.11.18</p>
+<h1 id="考点速记（CISSP-资产安全、强制访问MAC）"><a href="#考点速记（CISSP-资产安全、强制访问MAC）" class="headerlink" title="考点速记（CISSP 资产安全、强制访问MAC）"></a>考点速记（CISSP 资产安全、强制访问MAC）</h1><p><strong>给USB加密狗（加密Token）贴上最高灵敏度标签 &#x3D; 判定这个USB载体本身属于组织内敏感度等级最高的信息资产</strong></p>
+<blockquote>
+<p>sensitivity label（灵敏度&#x2F;密级标签）是MAC强制访问控制的标签，标签决定访问权限，不是单纯贴个贴纸。<br>含义：这个加密狗里面承载的密钥、证书、可解密的数据，属于最高密级；<strong>只要持有这个狗，就相当于接触最高密级对象</strong>。</p>
+</blockquote>
+<h3 id="核心规则（选择题常挖坑）"><a href="#核心规则（选择题常挖坑）" class="headerlink" title="核心规则（选择题常挖坑）"></a>核心规则（选择题常挖坑）</h3><ol>
+<li>标签打在**对象（object）**上：USB狗是载体对象，标签代表它承载内容的密级上限。</li>
+<li>访问原则（MAC）：<strong>主体（人&#x2F;进程）的安全级别 ≥ 对象灵敏度标签，才允许访问</strong>。</li>
+<li>后果：<ul>
+<li>只能交给<strong>具备最高密级 cleared</strong> 的人员使用、保管；</li>
+<li>传输、存放、销毁、出入管控全部按最高密级要求；</li>
+<li>丢失事件属于最高等级安全事件，优先响应；</li>
+<li>这个标签是**资产Owner（数据所有者）**负责定级标记。</li>
+</ul>
+</li>
+</ol>
+<h3 id="易错坑（考题高频）"><a href="#易错坑（考题高频）" class="headerlink" title="易错坑（考题高频）"></a>易错坑（考题高频）</h3><p>❌ 不是“加密强度最高”；加密强度是算法&#x2F;FIPS的事，<strong>灵敏度标签是数据分类、访问管控标签</strong>。<br>❌ 不是IT随便贴；必须资产Owner定级。</p>
+<h3 id="一句话背诵版"><a href="#一句话背诵版" class="headerlink" title="一句话背诵版"></a>一句话背诵版</h3><p>将USB加密狗标记最高灵敏度标签，代表该载体承载信息为组织最高密级，在强制访问控制模型下，只有同等或更高安全许可的主体才允许访问该设备内的密钥与数据，全套管控遵从最高密级资产要求。</p>
+<p>要不要顺带区分一下：<strong>classification（分类） vs sensitivity label（灵敏度标签）</strong>？</p>
+<h2 id="最高灵敏度标签（Maximum-Sensitivity-Label）"><a href="#最高灵敏度标签（Maximum-Sensitivity-Label）" class="headerlink" title="最高灵敏度标签（Maximum Sensitivity Label）"></a><strong>最高灵敏度标签（Maximum Sensitivity Label）</strong></h2><p>在MAC强制访问控制（多级安全MLS）里分配给客体（文件、U盘、加密狗等）的<strong>最高密级标记</strong>，代表这份信息一旦泄露，造成的风险、损害最大。</p>
+<blockquote>
+<p>英文：sensitivity label，客体（object）的标签叫灵敏度标签；用户&#x2F;进程（subject）对应的叫许可级别 clearance</p>
+</blockquote>
+<h3 id="核心要点"><a href="#核心要点" class="headerlink" title="核心要点"></a>核心要点</h3><ol>
+<li>标签是<strong>安全属性</strong>，不是贴纸、不是加密强度。<br> 常见等级示例：Top Secret（最高）&gt; Secret &gt; Confidential &gt; Internal &gt; Public</li>
+<li>MAC两条铁律（必考）<ul>
+<li>无向上读：<strong>No read up</strong>，不能读取比自己许可级别更高灵敏度的内容</li>
+<li>无向下写：<strong>No write down</strong>，不能把高敏感信息写到低敏感载体，防止泄密</li>
+</ul>
+</li>
+<li>谁来定：资产Owner负责定级打标签，普通用户<strong>不能自己修改这个标签</strong>（和DAC自由访问控制最大区别）</li>
+<li>管控含义：打上这个标签 → 全部流程按组织最严格安全要求管理：保管、传输、审计、丢失应急、销毁。</li>
+</ol>
+<h3 id="区分易混概念"><a href="#区分易混概念" class="headerlink" title="区分易混概念"></a>区分易混概念</h3><ul>
+<li>主体（人&#x2F;进程）：<strong>clearance 许可级别</strong>（我最多能看多高的资料）</li>
+<li>客体（U盘、文件、加密狗）：<strong>sensitivity label 灵敏度标签</strong>（这个东西有多敏感）</li>
+</ul>
+<h3 id="极简口诀"><a href="#极简口诀" class="headerlink" title="极简口诀"></a>极简口诀</h3><p><strong>客体贴灵敏度标签，人配许可；不能高读、不能低写。最高标签&#x3D;最高泄密风险，管控最严。</strong></p>
+<p>要不要我给你出一道这个知识点的选择题练练？</p>
+<h1 id="加密擦除（Cryptographic-Erase，也叫Crypto-shredding-加密粉碎）【CISSP背诵版】"><a href="#加密擦除（Cryptographic-Erase，也叫Crypto-shredding-加密粉碎）【CISSP背诵版】" class="headerlink" title="加密擦除（Cryptographic Erase，也叫Crypto-shredding 加密粉碎）【CISSP背诵版】"></a>加密擦除（Cryptographic Erase，也叫Crypto-shredding 加密粉碎）【CISSP背诵版】</h1><p>一句话：<strong>不去覆盖磁盘上的数据本身，而是销毁&#x2F;删除解密密钥；密文还留在盘上，但没有密钥就无法解密，达到数据净化（sanitization）</strong></p>
+<blockquote>
+<p>NIST SP800-88 归类为 <strong>Purge（净化）</strong> 级别手段，常用于自加密盘SED（OPAL硬盘、加密U盘&#x2F;加密狗、SSD）、云存储</p>
+</blockquote>
+<p>✅ 特点</p>
+<ol>
+<li>速度极快，几秒完成，和硬盘容量无关；适合SSD（SSD磨损均衡导致覆写不可靠）</li>
+<li>擦完介质还能继续复用、转售、归还租赁设备</li>
+<li>前提条件（考题高频坑！）：<strong>数据从写入一开始就已经加密</strong>；如果有明文先写进去、后开加密，加密擦除对那部分明文无效；并且所有密钥副本（备份、密钥托管）必须全部销毁</li>
+</ol>
+<p>❌ 和覆写（overwrite）、物理销毁区别</p>
+<ul>
+<li>覆写：往存储位置写入0&#x2F;随机数，<strong>直接抹掉数据</strong></li>
+<li>加密擦除：数据（密文）还在，干掉密钥</li>
+<li>物理销毁：粉碎、焚烧，介质不能再用</li>
+</ul>
+<p>✅ 适用场景：SED自加密硬盘、加密USB Token、云数据（你碰不到底层磁盘，只能删密钥）<br>❌ 不适用：没有全盘加密的普通硬盘</p>
+<h3 id="极简简答模板"><a href="#极简简答模板" class="headerlink" title="极简简答模板"></a>极简简答模板</h3><p>加密擦除是数据净化技术，通过销毁保护数据的加密密钥，使存储介质上的密文无法解密，从而让数据不可恢复；它无需覆写全部扇区，速度快，介质可复用，但前提是数据全程处于加密状态、所有密钥副本都被清除。</p>
+<h3 id="口诀"><a href="#口诀" class="headerlink" title="口诀"></a>口诀</h3><p><strong>删钥不删文，密文还在盘；SSD很适合，前提先加密</strong></p>
+<p>要不要我把 Clear &#x2F; Purge &#x2F; Destroy + 加密擦除、消磁、覆写、物理粉碎做成一行速记？</p>
+<h1 id="HSM（Hierarchical-Storage-Management，分级存储管理-分层存储管理）"><a href="#HSM（Hierarchical-Storage-Management，分级存储管理-分层存储管理）" class="headerlink" title="HSM（Hierarchical Storage Management，分级存储管理 &#x2F; 分层存储管理）"></a>HSM（Hierarchical Storage Management，分级存储管理 &#x2F; 分层存储管理）</h1><p>一句话概括：<strong>一套基于策略、自动把数据在不同性能、不同成本的存储介质之间迁移的存储管理方案，对上层用户和程序透明</strong>。</p>
+<blockquote>
+<p>注意区分：这个 HSM ≠ 密码学里的 HSM（Hardware Security Module，硬件安全模块），二者缩写一样，完全不是一个东西。</p>
+</blockquote>
+<h2 id="三层典型存储层级"><a href="#三层典型存储层级" class="headerlink" title="三层典型存储层级"></a>三层典型存储层级</h2><ol>
+<li><strong>在线存储（Tier1，热数据）</strong>：SSD、高性能闪存盘，速度快、单价贵；放最近经常读写的数据。</li>
+<li><strong>近线存储（Tier2，温数据）</strong>：普通机械硬盘阵列；一段时间才访问一次的数据。</li>
+<li><strong>离线&#x2F;归档存储（Tier3，冷数据）</strong>：磁带库、光盘库、归档硬盘；长年很少访问、只做长期归档备份的数据，容量极大、单价极低，但读取慢。</li>
+</ol>
+<h2 id="核心工作逻辑"><a href="#核心工作逻辑" class="headerlink" title="核心工作逻辑"></a>核心工作逻辑</h2><ol>
+<li>管理员预设策略：比如<strong>超过30天没访问的文件自动迁移到磁带</strong>；</li>
+<li>文件搬走之后，本地只留一个<strong>存根（stub）</strong>，看起来文件还在原地、文件名不变；</li>
+<li>用户打开这个文件时，系统自动从低速归档介质把数据回调回高速磁盘，用户无感知；</li>
+<li>经常重新被访问的文件，也可以策略自动迁回高速层。</li>
+</ol>
+<h2 id="核心价值"><a href="#核心价值" class="headerlink" title="核心价值"></a>核心价值</h2><ul>
+<li>降成本：绝大多数企业数据都是冷数据，全部放SSD成本极高，HSM让昂贵高速盘只存热点数据；</li>
+<li>自动归档、长期保存：科研、影视、遥感、金融、医疗行业海量归档场景用得很多（超算、Lustre 文件系统经常搭配HSM+磁带库）；</li>
+<li>对业务透明：应用不用改代码，和普通文件系统一样访问。</li>
+</ul>
+<h2 id="HSM-和普通“存储分层（Tiered-Storage）”的小区别"><a href="#HSM-和普通“存储分层（Tiered-Storage）”的小区别" class="headerlink" title="HSM 和普通“存储分层（Tiered Storage）”的小区别"></a>HSM 和普通“存储分层（Tiered Storage）”的小区别</h2><p>传统 HSM 起源于大型机，典型特征是<strong>stub存根+磁带归档</strong>，迁移粒度大多是整个文件；<br>现代的自动分层存储很多是块级、子文件粒度迁移，不一定用到磁带，概念上有重叠，但业内有时候会分开说。</p>
+<h2 id="简单例子"><a href="#简单例子" class="headerlink" title="简单例子"></a>简单例子</h2><p>天文台每天拍几PB天文图像：刚拍完要分析，放在高速磁盘；3个月没人分析，HSM自动挪进磁带库；某天科学家要调取几年前的观测数据，双击文件，系统自动读磁带、拉回磁盘给它打开。</p>
+<p>如果你需要，我可以给你整理 HSM 常用产品（IBM Spectrum Archive、HPE、Quantum）或者和对象存储、归档存储做对比。</p>
+<h1 id="哦，加密狗就是U盾"><a href="#哦，加密狗就是U盾" class="headerlink" title="哦，加密狗就是U盾"></a>哦，加密狗就是U盾</h1><p>是的，从底层硬件本质上看，它们几乎是同一种东西，只是叫法和应用场景不同。 你可以把“U盾”看作是金融和政企领域对“加密狗”做出的安全增强版与标准化演变。<br>结合网安视角，两者的异同可以精简为以下三点：<br>• 底层架构高度一致：两者内部都是一块防篡改的智能卡芯片（Smart Card IC），支持在芯片内部独立完成非对称加解密与签名运算，核心前提都是“私钥&#x2F;密钥永不出芯片”。<br>• 历史源流与侧重点不同：早期的“加密狗”主要源自单机软件时代的版权保护（Anti-Piracy &#x2F; DRM），侧重防止软件被盗版，早期部分低端型号安全性较弱；而“U盾（USB Key）”则专注于身份认证与数字签名（PKI体系），严格遵循国家商密标准（如 GM&#x2F;T 0016）或国际标准（如 PKCS#11）。<br>• 交互与安全等级差异：普通加密狗插入后通常由后台软件静默调用，无需人工干预；而金融级U盾通常带有物理确认按键或小型显示屏（所见即所得），用来防御中间人攻击和恶意木马在后台静默发起交易签名。<br>如果你以后在政企或工控文档里再看到“加密狗”“加密锁”“USB Key”或“智能密码钥匙”，在技术架构层面直接把它们划等号理解就可以了。<br>既然已经理清了概念，如果你在日常工作或研究中遇到相关需求，我可以为你提供以下帮助：<br>• 技术标准对照（如 PKCS#11、CSP 与国密 SKF 接口的底层调用差异）<br>• 攻防与逆向思路（如针对硬件锁的通信劫持、模拟仿真或驱动层分析）<br>如果有具体想探讨的方向，随时告诉我。</p>
+
+            </div>
+            <hr>
+            <div>
+              <div class="post-metas mb-3">
+                
+                
+              </div>
+              
+              
+                <div class="post-prevnext">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/2026/11/18/3686730371.html">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">为什么穷人家的孩子要感恩？</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/11/14/70914384.html">
+                        <span class="hidden-mobile">cissp-3</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+
+            <div id="custom-recommendations" style="margin-top: 4rem; border-top: 1px dashed var(--sec-text-color); padding-top: 2rem; display: none;">
+              <div class="row">
+                <div class="col-md-6 mb-4">
+                  <h5 style="color: #00ffcc; font-weight: bold;"><i class="iconfont icon-link-fill"></i> 同题延伸</h5>
+                  <ul id="reco-similar" style="font-size: 0.9rem; list-style: none; padding-left: 0; margin-top: 1rem;"></ul>
+                </div>
+                <div class="col-md-6 mb-4">
+                  <h5 style="color: #ff9900; font-weight: bold;"><i class="iconfont icon-process"></i> 反直觉跳转</h5>
+                  <ul id="reco-divergent" style="font-size: 0.9rem; list-style: none; padding-left: 0; margin-top: 1rem;"></ul>
+                </div>
+              </div>
+            </div>
+
+          </article>
+        </div>
+      </div>
+    </div>
+    
+      <div class="d-none d-lg-block col-lg-2 toc-container" id="toc-ctn">
+        <div id="toc">
+  <p class="toc-header"><i class="iconfont icon-list"></i>&nbsp;目录</p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+      </div>
+    
+  </div>
+</div>
+
+
+
+<script>
+  (function() {
+    const currentTitle = "cissp-4"; 
+    fetch('/recommendations.json')
+      .then(res => res.json())
+      .then(data => {
+        const recos = data[currentTitle];
+        if (recos && (recos.similar.length > 0 || recos.divergent.length > 0)) {
+          document.getElementById('custom-recommendations').style.display = 'block';
+          
+          const renderList = (id, list, hoverColor) => {
+            const el = document.getElementById(id);
+            list.forEach(item => {
+              const li = document.createElement('li');
+              li.style.marginBottom = '12px';
+              li.innerHTML = `<a href="${item.url}" style="color: var(--text-color); text-decoration: none; border-bottom: 1px solid transparent; transition: all 0.2s;">
+                 · ${item.title}
+              </a>`;
+              const a = li.querySelector('a');
+              a.onmouseover = () => { a.style.color = hoverColor; a.style.borderBottom = `1px solid ${hoverColor}`; };
+              a.onmouseout = () => { a.style.color = 'var(--text-color)'; a.style.borderBottom = '1px solid transparent'; };
+              el.appendChild(li);
+            });
+          };
+
+          renderList('reco-similar', recos.similar, '#00ffcc');
+          renderList('reco-divergent', recos.divergent, '#ff9900');
+        }
+      })
+      .catch(err => {
+        console.log('Recommendation system skipped or file not found.');
+      });
+  })();
+</script>
+            
+
+                
+                  <a id="scroll-top-button" href="#" role="button">
+                    <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+                  </a>
+                  
+
+                    
+                      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v"
+                 for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+                        
+
+                          
+      </main>
+
+      <footer class="text-center mt-5 py-3">
+  <div class="footer-content">
+     <a href="https://whale3070.github.io/" target="_blank" rel="nofollow noopener"><span>Whale3070</span></a> 
+  </div>
+  
+  <div class="statistics">
+    
+    
+
+    
+  </div>
+
+
+  
+
+  
+</footer>
+<link href="/pagefind/pagefind-ui.css" rel="stylesheet">
+  <script src="/pagefind/pagefind-ui.js"></script>
+  <style>
+    /* 搜索框配色适配 */
+    #search { margin-top: 2rem; }
+    [data-user-color-scheme='dark'] .pagefind-ui {
+      --pagefind-ui-primary: #eeeeee;
+      --pagefind-ui-text: #eeeeee;
+      --pagefind-ui-background: #151515;
+      --pagefind-ui-border: #333;
+    }
+  </style>
+  <!-- 引入自定义字体CSS，覆盖Base64内联字体 -->
+  <link rel="stylesheet" href="/css/custom-font.css" type="text/css">
+    </body>
+
+ </html>

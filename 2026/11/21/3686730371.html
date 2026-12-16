@@ -1,0 +1,799 @@
+
+
+  <!DOCTYPE html>
+  <html lang="zh-CN" data-default-color-scheme=&#34;dark&#34; >
+  <style>
+    .text1
+    {
+    text-shadow: 0px 0px 2px #f2f3f2;
+    }
+    </style>
+
+  <script>
+    // 强制内网 IP 识别为安全上下文
+    if (window.location.hostname !== 'localhost' && window.location.protocol === 'http:') {
+        // 尝试手动映射 crypto 属性
+        if (!window.crypto.subtle && window.crypto.webkitSubtle) {
+            window.crypto.subtle = window.crypto.webkitSubtle;
+        }
+    }
+    
+    // 终极补丁：如果还是没有 subtle，则创建一个占位符避免报错
+    // 提示：这通常能解决加载报错，但如果插件强依赖原生加密，建议执行下面的“降级”预判
+    if (!window.isSecureContext) {
+        console.warn('当前环境非安全上下文，正在尝试兼容内网加密解密...');
+    }
+</script>
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/null">
+  <link rel="icon" type="image/png" href="/null">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="description" content="">
+  <meta name="author" content="John Doe">
+  <meta name="keywords" content="">
+  <title>为什么可以只还利息不还本金？ - whale3070&#39;s blog</title>
+
+  <link  rel="stylesheet" href="/css/bootstrap.min.css" />
+
+
+  <link  rel="stylesheet" href="/css/github-markdown.min.css" />
+  <link  rel="stylesheet" href="/lib/hint/hint.min.css" />
+
+  
+    
+    
+      
+      <link  rel="stylesheet" href="/js/styles/github-gist.min.css" />
+    
+  
+
+  
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_ba1fz6golrf.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_kmeydafke9r.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+<!-- 自定义样式保持在最底部 -->
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    var CONFIG = {"hostname":"whale3070.github.io","root":"/","version":"1.8.7","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":false},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"right","visible":"hover","icon":""},"progressbar":{"enable":false,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"copy_btn":true,"image_zoom":{"enable":false},"toc":{"enable":true,"headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":false,"onlypost":false},"web_analytics":{"enable":false,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null}}};
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<!-- SCRIPTS -->
+
+
+<script  src="/js/jquery.min.js" ></script>
+<script  src="/js/bootstrap.min.js" ></script>
+<script  src="/js/debouncer.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+<!-- Plugins -->
+
+
+
+
+  
+
+
+
+  <script  src="/js/tocbot.min.js" ></script>
+
+
+
+
+
+  <script  src="/js/anchor.min.js" ></script>
+
+
+
+  <script defer src="/js/clipboard.min.js" ></script>
+
+
+
+
+
+
+
+
+  <script  src="/js/local-search.js" ></script>
+  <script>
+    (function () {
+      var path = "/local-search.xml";
+      var inputArea = document.querySelector("#local-search-input");
+      inputArea.onclick = function () {
+        searchFunc(path, 'local-search-input', 'local-search-result');
+        this.onclick = null
+      }
+    })()
+  </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- 主题的启动项 保持在最底部 -->
+<script  src="/js/boot.js" ></script>
+
+
+<link rel="stylesheet" href="/pagefind/pagefind-ui.css">
+
+<div id="search" class="pagefind-search"></div>
+
+<script src="/pagefind/pagefind-ui.js"></script>
+<script>
+  window.addEventListener("DOMContentLoaded", () => {
+    if (!window.PagefindUI) {
+      console.error("PagefindUI not found. Check /pagefind/pagefind-ui.js");
+      return;
+    }
+    new PagefindUI({
+      element: "#search",
+      showSubResults: true
+    });
+  });
+</script>
+
+
+
+    <body>
+      <header style="height: 70vh;">
+        <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand"
+       href="/">&nbsp;<strong>InfoSec learning</strong>&nbsp;</a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                首页
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                归档
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                分类
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                关于
+              </a>
+            </li>
+          
+        
+		<li class="nav-item">
+          <a class="nav-link" href="/nav/">
+            <i class="iconfont icon-category-fill"></i>
+            <span>导航</span>
+          </a>
+        </li>
+		<li class="nav-item">
+          <a class="nav-link" href="/thought-map/">
+            <i class="iconfont icon-planet"></i>
+            <span>思想星系</span>
+          </a>
+        </li>
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" data-toggle="modal" data-target="#modalSearch">&nbsp;<i
+                class="iconfont icon-search"></i>&nbsp;</a>
+          </li>
+        
+        
+          
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+          <div class="banner" id="banner" false
+            style="background: url('/img/default.png') no-repeat center center;
+              background-size: cover;">
+              <div class="full-bg-img">
+                <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+                  <div class="page-header text-center fade-in-up">
+                    <span class="h2 text1" id="subtitle" title="为什么可以只还利息不还本金？">
+                      
+                        为什么可以只还利息不还本金？
+                      
+                    </span>
+        
+                    
+                      <div class="mt-3">
+  
+  
+    <span class="post-meta">
+      <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+      <time datetime="2026-11-21 01:01" pubdate>
+        2026年11月21日 凌晨
+      </time>
+    </span>
+  
+</div>
+
+<div class="mt-1">
+  
+    
+    <span class="post-meta mr-2">
+      <i class="iconfont icon-chart"></i>
+      3.1k 字
+    </span>
+  
+
+  
+    
+    <span class="post-meta mr-2">
+      <i class="iconfont icon-clock-fill"></i>
+      
+      
+      32
+       分钟
+    </span>
+  
+
+  
+  
+</div>
+
+                    
+                  </div>
+                    
+                  </div>
+                  
+                </div>
+              </div>
+          </div>
+      </header>
+
+      <main>
+        
+          
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="d-none d-lg-block col-lg-2"></div>
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div class="py-5" id="board">
+          <article class="post-content mx-auto" data-pagefind-body>
+            <h1 style="display: none">为什么可以只还利息不还本金？</h1>
+            
+            <div class="markdown-body">
+              <h3 id="一句话回答："><a href="#一句话回答：" class="headerlink" title="一句话回答："></a>一句话回答：</h3><p><strong>因为债权人相信”永远有下一个人接盘”。</strong></p>
+<hr>
+<h2 id="正常人的逻辑"><a href="#正常人的逻辑" class="headerlink" title="正常人的逻辑"></a>正常人的逻辑</h2><p><strong>你我借钱：</strong></p>
+<figure class="highlight"><table><tr><td class="gutter hljs"><div class="hljs code-wrapper"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></div></td><td class="code"><div class="hljs code-wrapper"><pre><code class="hljs">我向银行借10万买车<br>→ 每月还本金+利息<br>→ 3年还清<br>→ 债务结束<br></code></pre></div></td></tr></table></figure>
+
+<p><strong>为什么必须还本金？</strong></p>
+<ul>
+<li>因为银行知道：我是个人，我的收入有限，我总有一天会还不起</li>
+<li>所以要我尽快还本金，降低风险</li>
+</ul>
+<hr>
+<h2 id="但政府-城投的逻辑不一样"><a href="#但政府-城投的逻辑不一样" class="headerlink" title="但政府&#x2F;城投的逻辑不一样"></a>但政府&#x2F;城投的逻辑不一样</h2><p><strong>政府&#x2F;城投借钱：</strong></p>
+<figure class="highlight"><table><tr><td class="gutter hljs"><div class="hljs code-wrapper"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></div></td><td class="code"><div class="hljs code-wrapper"><pre><code class="hljs">城投向银行借100亿搞基建<br>→ 每年只还利息5亿<br>→ 本金100亿不还<br>→ 借新债还旧债<br>→ 永远借下去<br></code></pre></div></td></tr></table></figure>
+
+<p><strong>为什么银行允许？</strong></p>
+<h3 id="原因1：政府”不会死”"><a href="#原因1：政府”不会死”" class="headerlink" title="原因1：政府”不会死”"></a>原因1：政府”不会死”</h3><p><strong>个人会死，企业会倒闭，但政府”理论上”永远存在。</strong></p>
+<p>银行的逻辑：</p>
+<ul>
+<li>你是个人，你会老、会病、会死 → 必须尽快还本金</li>
+<li>你是企业，可能破产 → 必须尽快还本金</li>
+<li>你是政府，不会倒 → 可以慢慢还，甚至不还本金</li>
+</ul>
+<p><strong>只要政府一直还利息，银行就有持续收益，干嘛要急着收回本金？</strong></p>
+<h3 id="原因2：隐性担保"><a href="#原因2：隐性担保" class="headerlink" title="原因2：隐性担保"></a>原因2：隐性担保</h3><p><strong>城投公司法律上是企业，但实际上背后是政府。</strong></p>
+<p>银行的赌注：</p>
+<ul>
+<li>政府不会让自己的城投公司倒闭</li>
+<li>如果城投还不起，政府会兜底</li>
+<li>所以这笔钱”很安全”</li>
+</ul>
+<p><strong>既然安全，为什么要急着收回本金？慢慢收利息不香吗？</strong></p>
+<h3 id="原因3：再融资（借新还旧）"><a href="#原因3：再融资（借新还旧）" class="headerlink" title="原因3：再融资（借新还旧）"></a>原因3：再融资（借新还旧）</h3><p><strong>关键机制：永远能借到新的钱。</strong></p>
+<figure class="highlight css"><table><tr><td class="gutter hljs"><div class="hljs code-wrapper"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></div></td><td class="code"><div class="hljs code-wrapper"><pre><code class="hljs css"><span class="hljs-number">2020</span>年：城投借了<span class="hljs-number">100</span>亿（<span class="hljs-selector-tag">A</span>银行），每年付息<span class="hljs-number">5</span>亿<br><span class="hljs-number">2025</span>年：<span class="hljs-number">100</span>亿到期了，还不起本金怎么办？<br>        → 再找<span class="hljs-selector-tag">B</span>银行借<span class="hljs-number">100</span>亿<br>        → 用新借的<span class="hljs-number">100</span>亿，还掉<span class="hljs-selector-tag">A</span>银行的<span class="hljs-number">100</span>亿<br>        → <span class="hljs-selector-tag">A</span>银行拿回了本金（满意了）<br>        → <span class="hljs-selector-tag">B</span>银行成为新债权人（觉得安全，因为政府兜底）<br><span class="hljs-number">2030</span>年：<span class="hljs-selector-tag">B</span>银行的<span class="hljs-number">100</span>亿到期了，再找C银行借……<br></code></pre></div></td></tr></table></figure>
+
+<p><strong>只要永远有下一个银行愿意借钱，这个游戏就能一直玩下去。</strong></p>
+<p><strong>本质：击鼓传花。</strong></p>
+<hr>
+<h2 id="这不是庞氏骗局吗？"><a href="#这不是庞氏骗局吗？" class="headerlink" title="这不是庞氏骗局吗？"></a>这不是庞氏骗局吗？</h2><p><strong>是的，这就是庞氏骗局的变种。</strong></p>
+<p><strong>经典庞氏骗局：</strong></p>
+<figure class="highlight erlang-repl"><table><tr><td class="gutter hljs"><div class="hljs code-wrapper"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></div></td><td class="code"><div class="hljs code-wrapper"><pre><code class="hljs erlang-repl">骗子：我有个投资项目，年化收益<span class="hljs-number">20</span><span class="hljs-comment">%！</span><br>第一批投资人：给了<span class="hljs-number">100</span>万<br>骗子：用第二批投资人的钱，给第一批人<span class="hljs-string">&quot;分红&quot;</span><br>第一批投资人：真的赚钱了！告诉朋友<br>更多人投钱……<br>直到没有新人进来 → 崩盘<br></code></pre></div></td></tr></table></figure>
+
+<p><strong>地方债务的庞氏：</strong></p>
+<figure class="highlight css"><table><tr><td class="gutter hljs"><div class="hljs code-wrapper"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></div></td><td class="code"><div class="hljs code-wrapper"><pre><code class="hljs css">政府/城投：我要搞基建，借<span class="hljs-number">100</span>亿<br><span class="hljs-selector-tag">A</span>银行：借给你，每年还<span class="hljs-number">5</span>亿利息<br><span class="hljs-number">5</span>年后本金到期 → 政府还不起<br>政府：找<span class="hljs-selector-tag">B</span>银行再借<span class="hljs-number">100</span>亿，还给<span class="hljs-selector-tag">A</span>银行<br><span class="hljs-selector-tag">B</span>银行：政府信用好，借！<br><span class="hljs-selector-tag">A</span>银行：拿回本金，满意<br><span class="hljs-selector-tag">B</span>银行成为新债主……<br>直到没有银行愿意借了 → 崩盘<br></code></pre></div></td></tr></table></figure>
+
+<p><strong>唯一的区别：</strong></p>
+<ul>
+<li>经典庞氏骗局是非法的，会被抓</li>
+<li>政府债务是”合法的”，而且被美化成”融资”、”发展”</li>
+</ul>
+<hr>
+<h2 id="为什么银行会一直愿意借？"><a href="#为什么银行会一直愿意借？" class="headerlink" title="为什么银行会一直愿意借？"></a>为什么银行会一直愿意借？</h2><p><strong>关键：隐性担保的信仰。</strong></p>
+<h3 id="1-央行和监管部门的态度"><a href="#1-央行和监管部门的态度" class="headerlink" title="1. 央行和监管部门的态度"></a>1. 央行和监管部门的态度</h3><p><strong>过去（2008-2018）：</strong></p>
+<ul>
+<li>政府鼓励地方举债搞基建</li>
+<li>“四万亿刺激”</li>
+<li>GDP至上</li>
+<li>银行：政府让我借，我就借</li>
+</ul>
+<p><strong>转折点（2018后）：</strong></p>
+<ul>
+<li>中央发现债务太多了</li>
+<li>开始管控，禁止新增隐性债务</li>
+<li>但没有明确”政府不兜底”</li>
+</ul>
+<p><strong>银行的困惑：</strong></p>
+<ul>
+<li>你说不让新增隐性债务，那存量呢？</li>
+<li>如果城投还不起，政府管不管？</li>
+<li>你不明说，我就继续相信政府会兜底</li>
+</ul>
+<h3 id="2-系统性风险的恐惧"><a href="#2-系统性风险的恐惧" class="headerlink" title="2. 系统性风险的恐惧"></a>2. 系统性风险的恐惧</h3><p><strong>如果政府明确说：城投的债，政府不兜底。</strong></p>
+<p><strong>会发生什么？</strong></p>
+<figure class="highlight"><table><tr><td class="gutter hljs"><div class="hljs code-wrapper"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></div></td><td class="code"><div class="hljs code-wrapper"><pre><code class="hljs">所有城投债信用崩塌<br>→ 投资者恐慌性抛售<br>→ 银行不敢再借钱给城投<br>→ 城投无法借新还旧<br>→ 大面积违约<br>→ 银行坏账飙升<br>→ 金融系统崩溃<br></code></pre></div></td></tr></table></figure>
+
+<p><strong>所以政府不敢说”不兜底”。</strong></p>
+<p><strong>而银行就继续赌”政府会兜底”。</strong></p>
+<h3 id="3-大而不倒"><a href="#3-大而不倒" class="headerlink" title="3. 大而不倒"></a>3. 大而不倒</h3><p><strong>如果只是一个小县城的城投倒了，可能不管。</strong></p>
+<p><strong>但如果大面积城投倒了，政府必须救。</strong></p>
+<p>银行的逻辑：</p>
+<ul>
+<li>我借的不是一家城投，是一大堆城投</li>
+<li>如果它们都倒了，整个金融系统都会崩</li>
+<li>政府不可能让金融系统崩</li>
+<li>所以政府一定会救</li>
+<li>所以我借钱很安全</li>
+</ul>
+<p><strong>这就是”大而不倒”的道德风险。</strong></p>
+<hr>
+<h2 id="但这个游戏正在崩溃"><a href="#但这个游戏正在崩溃" class="headerlink" title="但这个游戏正在崩溃"></a>但这个游戏正在崩溃</h2><h3 id="转折点1：经济下行"><a href="#转折点1：经济下行" class="headerlink" title="转折点1：经济下行"></a>转折点1：经济下行</h3><p><strong>过去：经济高增长</strong></p>
+<ul>
+<li>GDP年增长10%</li>
+<li>税收增长10%</li>
+<li>土地出让金增长20%</li>
+<li>地方政府有钱还利息</li>
+<li>银行：安全，继续借</li>
+</ul>
+<p><strong>现在：经济下行</strong></p>
+<ul>
+<li>GDP增长4-5%（甚至更低）</li>
+<li>税收增长乏力</li>
+<li>土地出让金暴跌（房地产崩盘）</li>
+<li>地方政府连利息都快还不起了</li>
+<li>银行：危险，不敢借了</li>
+</ul>
+<h3 id="转折点2：人口崩塌"><a href="#转折点2：人口崩塌" class="headerlink" title="转折点2：人口崩塌"></a>转折点2：人口崩塌</h3><p><strong>过去：人口红利</strong></p>
+<ul>
+<li>年轻人多</li>
+<li>纳税人多</li>
+<li>未来税收会增长</li>
+<li>银行：长期看，政府有还款能力</li>
+</ul>
+<p><strong>现在：人口崩塌</strong></p>
+<ul>
+<li>出生率暴跌（1465万→720万）</li>
+<li>老龄化加剧</li>
+<li>未来纳税人越来越少</li>
+<li>银行：长期看，政府还款能力越来越差</li>
+</ul>
+<h3 id="转折点3：信任崩塌"><a href="#转折点3：信任崩塌" class="headerlink" title="转折点3：信任崩塌"></a>转折点3：信任崩塌</h3><p><strong>2022年：河南村镇银行暴雷</strong></p>
+<ul>
+<li>400亿取不出来</li>
+<li>储户维权被打</li>
+<li>四年了还没解决</li>
+</ul>
+<p><strong>投资者&#x2F;银行：</strong></p>
+<ul>
+<li>原来政府可以不兜底？</li>
+<li>原来储户&#x2F;债权人可以被牺牲？</li>
+<li>那城投债还安全吗？</li>
+</ul>
+<p><strong>信任一旦崩塌，游戏就玩不下去了。</strong></p>
+<hr>
+<h2 id="具体例子：丰县"><a href="#具体例子：丰县" class="headerlink" title="具体例子：丰县"></a>具体例子：丰县</h2><h3 id="丰县的借新还旧"><a href="#丰县的借新还旧" class="headerlink" title="丰县的借新还旧"></a>丰县的借新还旧</h3><p><strong>2015年：</strong></p>
+<figure class="highlight css"><table><tr><td class="gutter hljs"><div class="hljs code-wrapper"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></div></td><td class="code"><div class="hljs code-wrapper"><pre><code class="hljs css">丰县城投向<span class="hljs-selector-tag">A</span>银行借<span class="hljs-number">20</span>亿<br>利息<span class="hljs-number">5%</span>，每年付<span class="hljs-number">1</span>亿利息<br></code></pre></div></td></tr></table></figure>
+
+<p><strong>2020年：本金到期</strong></p>
+<figure class="highlight css"><table><tr><td class="gutter hljs"><div class="hljs code-wrapper"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></div></td><td class="code"><div class="hljs code-wrapper"><pre><code class="hljs css"><span class="hljs-number">20</span>亿还不起怎么办？<br>→ 向<span class="hljs-selector-tag">B</span>银行借<span class="hljs-number">20</span>亿<br>→ 还给<span class="hljs-selector-tag">A</span>银行<br>→ <span class="hljs-selector-tag">A</span>银行拿回本金，满意退出<br>→ <span class="hljs-selector-tag">B</span>银行成为新债主<br></code></pre></div></td></tr></table></figure>
+
+<p><strong>2025年：B银行的20亿到期</strong></p>
+<figure class="highlight mathematica"><table><tr><td class="gutter hljs"><div class="hljs code-wrapper"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></div></td><td class="code"><div class="hljs code-wrapper"><pre><code class="hljs mathematica">还是还不起<br>→ 想向<span class="hljs-built_in">C</span>银行借<span class="hljs-number">20</span>亿<br>→ <span class="hljs-built_in">C</span>银行说：你们债务率<span class="hljs-number">373</span><span class="hljs-operator">%</span>，我不敢借<br>→ 借不到新钱了<br>→ 游戏结束<br></code></pre></div></td></tr></table></figure>
+
+<p><strong>这时候会发生什么？</strong></p>
+<p><strong>场景A：政府硬撑</strong></p>
+<figure class="highlight"><table><tr><td class="gutter hljs"><div class="hljs code-wrapper"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></div></td><td class="code"><div class="hljs code-wrapper"><pre><code class="hljs">削减公共服务（不修路、不建学校）<br>降低公务员工资<br>拖欠教师工资<br>把省下的钱还利息<br>继续拖延<br></code></pre></div></td></tr></table></figure>
+
+<p><strong>场景B：部分违约</strong></p>
+<figure class="highlight"><table><tr><td class="gutter hljs"><div class="hljs code-wrapper"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></div></td><td class="code"><div class="hljs code-wrapper"><pre><code class="hljs">对小债权人说：对不起，还不起了<br>河南村镇银行就是这个模式<br></code></pre></div></td></tr></table></figure>
+
+<p><strong>场景C：中央救助</strong></p>
+<figure class="highlight"><table><tr><td class="gutter hljs"><div class="hljs code-wrapper"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></div></td><td class="code"><div class="hljs code-wrapper"><pre><code class="hljs">中央拨款/允许发行特别国债<br>帮丰县还一部分债<br>实际上是全国纳税人买单<br></code></pre></div></td></tr></table></figure>
+
+<p><strong>场景D：彻底崩盘</strong></p>
+<figure class="highlight"><table><tr><td class="gutter hljs"><div class="hljs code-wrapper"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></div></td><td class="code"><div class="hljs code-wrapper"><pre><code class="hljs">连利息都还不起了<br>城投破产<br>债权人血本无归<br>金融系统震荡<br></code></pre></div></td></tr></table></figure>
+
+<p><strong>目前丰县处于场景A和B之间。</strong></p>
+<hr>
+<h2 id="为什么”只还利息不还本”最终会崩？"><a href="#为什么”只还利息不还本”最终会崩？" class="headerlink" title="为什么”只还利息不还本”最终会崩？"></a>为什么”只还利息不还本”最终会崩？</h2><h3 id="数学问题：利息负担越来越重"><a href="#数学问题：利息负担越来越重" class="headerlink" title="数学问题：利息负担越来越重"></a>数学问题：利息负担越来越重</h3><p><strong>假设：</strong></p>
+<ul>
+<li>丰县2015年借了20亿，利息5%，每年付1亿</li>
+<li>2020年借新还旧，又借了20亿，利息还是5%，每年付1亿</li>
+<li>但期间丰县还借了其他债务……</li>
+</ul>
+<p><strong>结果：</strong></p>
+<figure class="highlight apache"><table><tr><td class="gutter hljs"><div class="hljs code-wrapper"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></div></td><td class="code"><div class="hljs code-wrapper"><pre><code class="hljs apache"><span class="hljs-attribute">2015</span>年：债务<span class="hljs-number">20</span>亿，年付息<span class="hljs-number">1</span>亿<br><span class="hljs-attribute">2020</span>年：债务<span class="hljs-number">60</span>亿，年付息<span class="hljs-number">3</span>亿<br><span class="hljs-attribute">2025</span>年：债务<span class="hljs-number">123</span>亿，年付息<span class="hljs-number">6</span>亿<br></code></pre></div></td></tr></table></figure>
+
+<p><strong>而丰县财政收入才33亿。</strong></p>
+<p><strong>如果6亿用来付息，占财政收入18%。</strong></p>
+<p><strong>实际上，报告说全国平均是21.9%。</strong></p>
+<p><strong>这意味着：</strong></p>
+<ul>
+<li>地方政府收入的1&#x2F;5用来付利息</li>
+<li>只是利息，本金还没还</li>
+<li>而且债务还在增长</li>
+</ul>
+<p><strong>到某个临界点，利息支出会超过财政收入的50%，甚至100%。</strong></p>
+<p><strong>那时候，游戏就彻底玩不下去了。</strong></p>
+<hr>
+<h2 id="回到你的问题：为什么可以只还利息不还本？"><a href="#回到你的问题：为什么可以只还利息不还本？" class="headerlink" title="回到你的问题：为什么可以只还利息不还本？"></a>回到你的问题：为什么可以只还利息不还本？</h2><h3 id="短期答案：因为可以借新还旧"><a href="#短期答案：因为可以借新还旧" class="headerlink" title="短期答案：因为可以借新还旧"></a>短期答案：因为可以借新还旧</h3><p>只要有下一个银行愿意借钱，本金就可以一直不还。</p>
+<h3 id="中期答案：因为隐性担保"><a href="#中期答案：因为隐性担保" class="headerlink" title="中期答案：因为隐性担保"></a>中期答案：因为隐性担保</h3><p>只要债权人相信政府会兜底，就愿意继续借钱。</p>
+<h3 id="长期答案：不可持续"><a href="#长期答案：不可持续" class="headerlink" title="长期答案：不可持续"></a>长期答案：不可持续</h3><p><strong>最终，这个游戏会因为以下原因崩溃：</strong></p>
+<ol>
+<li><strong>经济不增长了</strong>（税收还不起利息）</li>
+<li><strong>人口崩塌了</strong>（未来税基萎缩）</li>
+<li><strong>土地卖不出去了</strong>（房地产完蛋）</li>
+<li><strong>信任崩塌了</strong>（河南村镇银行暴雷）</li>
+<li><strong>没人愿意借新钱了</strong>（银行&#x2F;投资者害怕了）</li>
+</ol>
+<p><strong>一旦借不到新钱，借新还旧的链条就断了。</strong></p>
+<p><strong>本金还不起，利息也还不起。</strong></p>
+<p><strong>违约。</strong></p>
+<hr>
+<h2 id="小雨的故事版本"><a href="#小雨的故事版本" class="headerlink" title="小雨的故事版本"></a>小雨的故事版本</h2><p>让我用你文章里小雨的视角，讲一个关于”只还利息不还本”的故事：</p>
+<hr>
+<h3 id="场景：2025年，丰县财政局办公室"><a href="#场景：2025年，丰县财政局办公室" class="headerlink" title="场景：2025年，丰县财政局办公室"></a>场景：2025年，丰县财政局办公室</h3><p><strong>财政局长看着报表，愁眉苦脸。</strong></p>
+<p>旁边站着一个年轻的科员，刚从外地大学毕业回来，小雨的大学同学，叫小张。</p>
+<p><strong>小张：</strong>“局长，这笔20亿的城投债，下个月就到期了。”</p>
+<p><strong>局长：</strong>“我知道。”</p>
+<p><strong>小张：</strong>“我们账上只有3亿，还不起。”</p>
+<p><strong>局长：</strong>“我也知道。”</p>
+<p><strong>小张：</strong>“那怎么办？”</p>
+<p><strong>局长：</strong>“再借。”</p>
+<p><strong>小张：</strong>“再借20亿？”</p>
+<p><strong>局长：</strong>“对，找家银行，再借20亿，把这笔还上。”</p>
+<p><strong>小张：</strong>“可是……我们已经欠了120多亿了。”</p>
+<p><strong>局长：</strong>“那又怎样？”</p>
+<p><strong>小张：</strong>“我算了一下，我们财政收入33亿，光利息就要付6亿，占18%。如果再借20亿……”</p>
+<p><strong>局长打断他：</strong>“小张，你刚来，不懂。”</p>
+<p><strong>小张：</strong>“不懂什么？”</p>
+<p><strong>局长：</strong>“政府的钱，和你家的钱，不一样。”</p>
+<p><strong>小张：</strong>“有什么不一样？”</p>
+<p><strong>局长：</strong>“你家借钱，要还本金，因为你会死，你的收入有限。”</p>
+<p><strong>小张：</strong>“那政府呢？”</p>
+<p><strong>局长：</strong>“政府不会死。只要我们一直还利息，银行就会一直借给我们。”</p>
+<p><strong>小张：</strong>“可是我们的利息负担已经18%了，如果再借……”</p>
+<p><strong>局长：</strong>“那就削减开支。少修点路，少发点福利。”</p>
+<p><strong>小张：</strong>“可是老百姓会不满意啊。”</p>
+<p><strong>局长：</strong>“那也得撑着。不然你告诉我，这20亿的窟窿怎么填？”</p>
+<p><strong>小张沉默了。</strong></p>
+<p>过了一会儿，他问：</p>
+<p><strong>小张：</strong>“局长，这些债，最后真的能还清吗？”</p>
+<p><strong>局长：</strong>“还清？”</p>
+<p>他笑了，笑得很苦。</p>
+<p><strong>局长：</strong>“小张，这些债，根本还不清。”</p>
+<p><strong>小张：</strong>“那……”</p>
+<p><strong>局长：</strong>“但没关系，我们不需要还清。我们只需要撑到下一任。”</p>
+<p><strong>小张：</strong>“下一任？”</p>
+<p><strong>局长：</strong>“对。我再干两年就退休了。这些债，是下一任的事。”</p>
+<p><strong>小张：</strong>“下一任还不起呢？”</p>
+<p><strong>局长：</strong>“那是下下一任的事。”</p>
+<p><strong>小张：</strong>“总有一任还不起的时候吧？”</p>
+<p><strong>局长叹了口气：</strong></p>
+<p><strong>局长：</strong>“会的。但那时候，我已经退休了。”</p>
+<p><strong>小张：</strong>“那……老百姓呢？”</p>
+<p><strong>局长看着他，没说话。</strong></p>
+<p><strong>小张：</strong>“这123亿的债，最后谁来还？”</p>
+<p><strong>局长：</strong>“谁还？你说呢？”</p>
+<p><strong>小张突然明白了。</strong></p>
+<p>是小雨。</p>
+<p>是那些在工厂拧螺丝的年轻人。</p>
+<p>是那些刚毕业找不到工作的大学生。</p>
+<p>是那些还没出生的孩子。</p>
+<p><strong>他们，用一辈子的税收，来还这笔债的利息。</strong></p>
+<p><strong>本金？</strong></p>
+<p><strong>本金永远还不完。</strong></p>
+<p><strong>因为这就是设计：</strong></p>
+<p><strong>让一代一代的年轻人，用一辈子，来养这个债务系统。</strong></p>
+<hr>
+<p><strong>小张走出财政局，站在丰县的街头。</strong></p>
+<p>太阳很大，但他觉得很冷。</p>
+<p>他想起了大学同学小雨。</p>
+<p>她现在在工厂，月薪5000，每月给家里寄1000，给弟弟转1000。</p>
+<p>她存了7万块，但连首付都不够。</p>
+<p>她说她不想结婚，不想生孩子。</p>
+<p>他以前不理解。</p>
+<p>现在他理解了。</p>
+<p><strong>小雨不是不想生孩子。</strong></p>
+<p><strong>她是不想让她的孩子，也背上这13.4万的债。</strong></p>
+<p><strong>她是不想让她的孩子，用一辈子，来还王安顺他们借的债。</strong></p>
+<p><strong>她是在用自己的方式，对抗这个系统。</strong></p>
+<p><strong>她在说：这笔债，到我为止。</strong></p>
+<hr>
+<h2 id="总结：为什么可以只还利息不还本金？"><a href="#总结：为什么可以只还利息不还本金？" class="headerlink" title="总结：为什么可以只还利息不还本金？"></a>总结：为什么可以只还利息不还本金？</h2><p><strong>理论上：</strong></p>
+<ul>
+<li>因为政府”永续存在”</li>
+<li>因为可以借新还旧</li>
+<li>因为隐性担保（政府会兜底）</li>
+</ul>
+<p><strong>实际上：</strong></p>
+<ul>
+<li>这是一个庞氏骗局</li>
+<li>靠不断有新的债权人进场维持</li>
+<li>一旦没有新钱进来，就会崩盘</li>
+</ul>
+<p><strong>最终：</strong></p>
+<ul>
+<li>这个游戏正在崩溃</li>
+<li>经济下行、人口崩塌、信任破裂</li>
+<li>借不到新钱了</li>
+<li>本金还不起，利息也还不起</li>
+<li>年轻人看清了，拒绝接盘</li>
+</ul>
+<p><strong>所以：</strong></p>
+<ul>
+<li>出生率从1465万跌到720万</li>
+<li>这是年轻人在说：我不续了</li>
+<li>永续债的”永续”，断了</li>
+</ul>
+<p><strong>这就是答案。</strong></p>
+
+            </div>
+            <hr>
+            <div>
+              <div class="post-metas mb-3">
+                
+                
+                  <div class="post-meta">
+                    <i class="iconfont icon-tags"></i>
+                    
+                      <a class="hover-with-bg" href="/tags/View/">View</a>
+                    
+                  </div>
+                
+              </div>
+              
+              
+                <div class="post-prevnext">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/2026/11/21/3686730372.html">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">一个村镇银行职员的证词</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/11/21/1559446704.html">
+                        <span class="hidden-mobile">城投公司与地方政府的关系</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+
+            <div id="custom-recommendations" style="margin-top: 4rem; border-top: 1px dashed var(--sec-text-color); padding-top: 2rem; display: none;">
+              <div class="row">
+                <div class="col-md-6 mb-4">
+                  <h5 style="color: #00ffcc; font-weight: bold;"><i class="iconfont icon-link-fill"></i> 同题延伸</h5>
+                  <ul id="reco-similar" style="font-size: 0.9rem; list-style: none; padding-left: 0; margin-top: 1rem;"></ul>
+                </div>
+                <div class="col-md-6 mb-4">
+                  <h5 style="color: #ff9900; font-weight: bold;"><i class="iconfont icon-process"></i> 反直觉跳转</h5>
+                  <ul id="reco-divergent" style="font-size: 0.9rem; list-style: none; padding-left: 0; margin-top: 1rem;"></ul>
+                </div>
+              </div>
+            </div>
+
+          </article>
+        </div>
+      </div>
+    </div>
+    
+      <div class="d-none d-lg-block col-lg-2 toc-container" id="toc-ctn">
+        <div id="toc">
+  <p class="toc-header"><i class="iconfont icon-list"></i>&nbsp;目录</p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+      </div>
+    
+  </div>
+</div>
+
+
+
+<script>
+  (function() {
+    const currentTitle = "为什么可以只还利息不还本金？"; 
+    fetch('/recommendations.json')
+      .then(res => res.json())
+      .then(data => {
+        const recos = data[currentTitle];
+        if (recos && (recos.similar.length > 0 || recos.divergent.length > 0)) {
+          document.getElementById('custom-recommendations').style.display = 'block';
+          
+          const renderList = (id, list, hoverColor) => {
+            const el = document.getElementById(id);
+            list.forEach(item => {
+              const li = document.createElement('li');
+              li.style.marginBottom = '12px';
+              li.innerHTML = `<a href="${item.url}" style="color: var(--text-color); text-decoration: none; border-bottom: 1px solid transparent; transition: all 0.2s;">
+                 · ${item.title}
+              </a>`;
+              const a = li.querySelector('a');
+              a.onmouseover = () => { a.style.color = hoverColor; a.style.borderBottom = `1px solid ${hoverColor}`; };
+              a.onmouseout = () => { a.style.color = 'var(--text-color)'; a.style.borderBottom = '1px solid transparent'; };
+              el.appendChild(li);
+            });
+          };
+
+          renderList('reco-similar', recos.similar, '#00ffcc');
+          renderList('reco-divergent', recos.divergent, '#ff9900');
+        }
+      })
+      .catch(err => {
+        console.log('Recommendation system skipped or file not found.');
+      });
+  })();
+</script>
+            
+
+                
+                  <a id="scroll-top-button" href="#" role="button">
+                    <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+                  </a>
+                  
+
+                    
+                      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v"
+                 for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+                        
+
+                          
+      </main>
+
+      <footer class="text-center mt-5 py-3">
+  <div class="footer-content">
+     <a href="https://whale3070.github.io/" target="_blank" rel="nofollow noopener"><span>Whale3070</span></a> 
+  </div>
+  
+  <div class="statistics">
+    
+    
+
+    
+  </div>
+
+
+  
+
+  
+</footer>
+<link href="/pagefind/pagefind-ui.css" rel="stylesheet">
+  <script src="/pagefind/pagefind-ui.js"></script>
+  <style>
+    /* 搜索框配色适配 */
+    #search { margin-top: 2rem; }
+    [data-user-color-scheme='dark'] .pagefind-ui {
+      --pagefind-ui-primary: #eeeeee;
+      --pagefind-ui-text: #eeeeee;
+      --pagefind-ui-background: #151515;
+      --pagefind-ui-border: #333;
+    }
+  </style>
+  <!-- 引入自定义字体CSS，覆盖Base64内联字体 -->
+  <link rel="stylesheet" href="/css/custom-font.css" type="text/css">
+    </body>
+
+ </html>

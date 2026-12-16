@@ -1,0 +1,931 @@
+
+
+  <!DOCTYPE html>
+  <html lang="zh-CN" data-default-color-scheme=&#34;dark&#34; >
+  <style>
+    .text1
+    {
+    text-shadow: 0px 0px 2px #f2f3f2;
+    }
+    </style>
+
+  <script>
+    // 强制内网 IP 识别为安全上下文
+    if (window.location.hostname !== 'localhost' && window.location.protocol === 'http:') {
+        // 尝试手动映射 crypto 属性
+        if (!window.crypto.subtle && window.crypto.webkitSubtle) {
+            window.crypto.subtle = window.crypto.webkitSubtle;
+        }
+    }
+    
+    // 终极补丁：如果还是没有 subtle，则创建一个占位符避免报错
+    // 提示：这通常能解决加载报错，但如果插件强依赖原生加密，建议执行下面的“降级”预判
+    if (!window.isSecureContext) {
+        console.warn('当前环境非安全上下文，正在尝试兼容内网加密解密...');
+    }
+</script>
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/null">
+  <link rel="icon" type="image/png" href="/null">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="description" content="">
+  <meta name="author" content="John Doe">
+  <meta name="keywords" content="">
+  <title>如果我是日本冰河期找不到工作的大学生 - whale3070&#39;s blog</title>
+
+  <link  rel="stylesheet" href="/css/bootstrap.min.css" />
+
+
+  <link  rel="stylesheet" href="/css/github-markdown.min.css" />
+  <link  rel="stylesheet" href="/lib/hint/hint.min.css" />
+
+  
+    
+    
+      
+      <link  rel="stylesheet" href="/js/styles/github-gist.min.css" />
+    
+  
+
+  
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_ba1fz6golrf.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_kmeydafke9r.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+<!-- 自定义样式保持在最底部 -->
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    var CONFIG = {"hostname":"whale3070.github.io","root":"/","version":"1.8.7","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":false},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"right","visible":"hover","icon":""},"progressbar":{"enable":false,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"copy_btn":true,"image_zoom":{"enable":false},"toc":{"enable":true,"headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":false,"onlypost":false},"web_analytics":{"enable":false,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null}}};
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<!-- SCRIPTS -->
+
+
+<script  src="/js/jquery.min.js" ></script>
+<script  src="/js/bootstrap.min.js" ></script>
+<script  src="/js/debouncer.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+<!-- Plugins -->
+
+
+
+
+  
+
+
+
+  <script  src="/js/tocbot.min.js" ></script>
+
+
+
+
+
+  <script  src="/js/anchor.min.js" ></script>
+
+
+
+  <script defer src="/js/clipboard.min.js" ></script>
+
+
+
+
+
+
+
+
+  <script  src="/js/local-search.js" ></script>
+  <script>
+    (function () {
+      var path = "/local-search.xml";
+      var inputArea = document.querySelector("#local-search-input");
+      inputArea.onclick = function () {
+        searchFunc(path, 'local-search-input', 'local-search-result');
+        this.onclick = null
+      }
+    })()
+  </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- 主题的启动项 保持在最底部 -->
+<script  src="/js/boot.js" ></script>
+
+
+<link rel="stylesheet" href="/pagefind/pagefind-ui.css">
+
+<div id="search" class="pagefind-search"></div>
+
+<script src="/pagefind/pagefind-ui.js"></script>
+<script>
+  window.addEventListener("DOMContentLoaded", () => {
+    if (!window.PagefindUI) {
+      console.error("PagefindUI not found. Check /pagefind/pagefind-ui.js");
+      return;
+    }
+    new PagefindUI({
+      element: "#search",
+      showSubResults: true
+    });
+  });
+</script>
+
+
+
+    <body>
+      <header style="height: 70vh;">
+        <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand"
+       href="/">&nbsp;<strong>InfoSec learning</strong>&nbsp;</a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                首页
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                归档
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                分类
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                关于
+              </a>
+            </li>
+          
+        
+		<li class="nav-item">
+          <a class="nav-link" href="/nav/">
+            <i class="iconfont icon-category-fill"></i>
+            <span>导航</span>
+          </a>
+        </li>
+		<li class="nav-item">
+          <a class="nav-link" href="/thought-map/">
+            <i class="iconfont icon-planet"></i>
+            <span>思想星系</span>
+          </a>
+        </li>
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" data-toggle="modal" data-target="#modalSearch">&nbsp;<i
+                class="iconfont icon-search"></i>&nbsp;</a>
+          </li>
+        
+        
+          
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+          <div class="banner" id="banner" false
+            style="background: url('/img/default.png') no-repeat center center;
+              background-size: cover;">
+              <div class="full-bg-img">
+                <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+                  <div class="page-header text-center fade-in-up">
+                    <span class="h2 text1" id="subtitle" title="如果我是日本冰河期找不到工作的大学生">
+                      
+                        如果我是日本冰河期找不到工作的大学生
+                      
+                    </span>
+        
+                    
+                      <div class="mt-3">
+  
+  
+    <span class="post-meta">
+      <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+      <time datetime="2026-11-21 03:01" pubdate>
+        2026年11月21日 凌晨
+      </time>
+    </span>
+  
+</div>
+
+<div class="mt-1">
+  
+    
+    <span class="post-meta mr-2">
+      <i class="iconfont icon-chart"></i>
+      2.6k 字
+    </span>
+  
+
+  
+    
+    <span class="post-meta mr-2">
+      <i class="iconfont icon-clock-fill"></i>
+      
+      
+      26
+       分钟
+    </span>
+  
+
+  
+  
+</div>
+
+                    
+                  </div>
+                    
+                  </div>
+                  
+                </div>
+              </div>
+          </div>
+      </header>
+
+      <main>
+        
+          
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="d-none d-lg-block col-lg-2"></div>
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div class="py-5" id="board">
+          <article class="post-content mx-auto" data-pagefind-body>
+            <h1 style="display: none">如果我是日本冰河期找不到工作的大学生</h1>
+            
+            <div class="markdown-body">
+              <p><strong>背景：</strong></p>
+<ul>
+<li>1993-2005年，日本经济泡沫破裂后的”就职冰河期”</li>
+<li>大量大学生毕业即失业</li>
+<li>正式工变成派遣工、临时工</li>
+<li>这一代人，现在40-60岁，被称为”失落的一代”</li>
+</ul>
+<hr>
+<h2 id="我会做什么？"><a href="#我会做什么？" class="headerlink" title="我会做什么？"></a>我会做什么？</h2><h3 id="阶段1：现实评估（不自欺）"><a href="#阶段1：现实评估（不自欺）" class="headerlink" title="阶段1：现实评估（不自欺）"></a>阶段1：现实评估（不自欺）</h3><p><strong>第一步：承认现实</strong></p>
+<p>我不会：</p>
+<ul>
+<li>继续投简历碰运气（因为市场已经崩了）</li>
+<li>幻想”努力就会有回报”（因为系统性问题不是个人努力能解决的）</li>
+<li>听父母说”再找找，总会有的”（因为他们的经验已经过时了）</li>
+</ul>
+<p>我会：</p>
+<ul>
+<li><strong>接受一个事实：我毕业在了一个最糟糕的时间点</strong></li>
+<li>这不是我的错</li>
+<li>但我必须为此买单</li>
+<li>愤怒、抱怨、自怨自艾都没有用</li>
+<li><strong>我能控制的，只有我接下来的选择</strong></li>
+</ul>
+<hr>
+<h3 id="阶段2：生存策略（活下去）"><a href="#阶段2：生存策略（活下去）" class="headerlink" title="阶段2：生存策略（活下去）"></a>阶段2：生存策略（活下去）</h3><p><strong>第二步：降低生存成本到最低</strong></p>
+<p>日本冰河期的优势：</p>
+<ul>
+<li>社会相对稳定</li>
+<li>治安好</li>
+<li>有基础社会保障</li>
+<li>可以低成本生存</li>
+</ul>
+<p><strong>我会这样生活：</strong></p>
+<ol>
+<li><p><strong>住：</strong></p>
+<ul>
+<li>租最便宜的房子（6帖&#x2F;约10平米的单间）</li>
+<li>或者住网吧（网吧难民）</li>
+<li>或者回老家和父母住（如果可能）</li>
+</ul>
+</li>
+<li><p><strong>吃：</strong></p>
+<ul>
+<li>便利店打折便当（晚上8点后半价）</li>
+<li>自己做饭（超市快过期的打折食材）</li>
+<li>一天两顿，每顿500日元以内</li>
+</ul>
+</li>
+<li><p><strong>用：</strong></p>
+<ul>
+<li>不买任何非必需品</li>
+<li>衣服穿到烂为止</li>
+<li>手机用最便宜的套餐</li>
+<li>不社交、不娱乐、不约会</li>
+</ul>
+</li>
+</ol>
+<p><strong>目标：每月生存成本控制在5-7万日元。</strong></p>
+<hr>
+<p><strong>第三步：找一份任何能赚钱的工作（不挑）</strong></p>
+<p>不是”好工作”，是”任何工作”。</p>
+<p><strong>可能的选择：</strong></p>
+<ul>
+<li>便利店店员（时薪1000日元）</li>
+<li>餐厅服务员（时薪1000-1200日元）</li>
+<li>送外卖、送快递（按单计费）</li>
+<li>清洁工、保安（时薪900-1000日元）</li>
+<li>建筑工地临时工（日薪8000-10000日元）</li>
+<li>网吧店员（夜班，时薪1200日元）</li>
+</ul>
+<p><strong>目标：</strong></p>
+<ul>
+<li>每月收入10-15万日元</li>
+<li>扣掉生存成本5-7万</li>
+<li>每月存3-8万日元</li>
+</ul>
+<p><strong>为什么要存钱？</strong></p>
+<ul>
+<li>不是为了买房（买不起）</li>
+<li>不是为了结婚（没条件）</li>
+<li><strong>是为了保命（失业、生病、意外的缓冲）</strong></li>
+</ul>
+<hr>
+<h3 id="阶段3：技能积累（找出路）"><a href="#阶段3：技能积累（找出路）" class="headerlink" title="阶段3：技能积累（找出路）"></a>阶段3：技能积累（找出路）</h3><p><strong>第四步：利用非工作时间，学一门能赚钱的技能</strong></p>
+<p><strong>关键：这门技能必须是：</strong></p>
+<ol>
+<li>不需要学历证书的</li>
+<li>市场有需求的</li>
+<li>可以接私活的</li>
+<li>成本低的</li>
+</ol>
+<p><strong>日本90年代-2000年代，可能的选择：</strong></p>
+<ol>
+<li><p><strong>程序员</strong></p>
+<ul>
+<li>自学编程（买书、去图书馆）</li>
+<li>做小项目（个人网站、小工具）</li>
+<li>接外包（兼职做项目）</li>
+<li>优势：IT行业在增长，需求大</li>
+<li>劣势：竞争激烈，自学难度高</li>
+</ul>
+</li>
+<li><p><strong>翻译</strong></p>
+<ul>
+<li>如果英语好，可以接翻译工作</li>
+<li>在家做，按字数计费</li>
+<li>优势：灵活，可以兼职</li>
+<li>劣势：收入不稳定</li>
+</ul>
+</li>
+<li><p><strong>设计师</strong></p>
+<ul>
+<li>学平面设计、网页设计</li>
+<li>接私活（logo、海报、网站）</li>
+<li>优势：需求稳定，可以在家做</li>
+<li>劣势：前期投入大（软件、电脑）</li>
+</ul>
+</li>
+<li><p><strong>手工艺</strong></p>
+<ul>
+<li>木工、皮具、首饰</li>
+<li>在网上卖</li>
+<li>优势：差异化，可以做出品牌</li>
+<li>劣势：前期投入大，销售难</li>
+</ul>
+</li>
+</ol>
+<p><strong>我会选：程序员。</strong></p>
+<p><strong>理由：</strong></p>
+<ul>
+<li>90年代末-2000年代初，互联网开始普及</li>
+<li>IT行业需求大，工资相对高</li>
+<li>不需要学历（只要你能做出东西）</li>
+<li>可以在家学、在家做</li>
+</ul>
+<p><strong>具体计划：</strong></p>
+<ul>
+<li>白天打工（便利店、餐厅）</li>
+<li>晚上学编程（每天3-4小时）</li>
+<li>周末做小项目（练手）</li>
+<li>1-2年后，开始接外包</li>
+<li>3-5年后，积累足够经验和作品，找正式IT工作</li>
+</ul>
+<hr>
+<h3 id="阶段4：心态管理（不崩溃）"><a href="#阶段4：心态管理（不崩溃）" class="headerlink" title="阶段4：心态管理（不崩溃）"></a>阶段4：心态管理（不崩溃）</h3><p><strong>第五步：接受这是一场长期战斗</strong></p>
+<p><strong>冰河期最大的杀手不是贫穷，是绝望。</strong></p>
+<p>很多冰河期的年轻人：</p>
+<ul>
+<li>抑郁</li>
+<li>自杀</li>
+<li>成为家里蹲（hikikomori）</li>
+<li>或者彻底躺平</li>
+</ul>
+<p><strong>如何避免崩溃？</strong></p>
+<ol>
+<li><p><strong>降低期待</strong></p>
+<ul>
+<li>不期待”成功”</li>
+<li>不期待”逆袭”</li>
+<li>只期待”活下去”、”慢慢变好”</li>
+</ul>
+</li>
+<li><p><strong>找到意义感</strong></p>
+<ul>
+<li>不是工作给的意义（因为工作很烂）</li>
+<li>而是自己给自己的意义</li>
+<li>比如：学会一门技能、读完一本书、做出一个项目</li>
+<li><strong>小目标，可实现，有反馈</strong></li>
+</ul>
+</li>
+<li><p><strong>保持社交（哪怕很少）</strong></p>
+<ul>
+<li>不要完全孤立</li>
+<li>找几个同样境遇的朋友</li>
+<li>互相支持，互相提醒”你不是一个人”</li>
+</ul>
+</li>
+<li><p><strong>不和别人比</strong></p>
+<ul>
+<li>不看同学朋友的社交媒体（他们在炫耀）</li>
+<li>不参加同学会（只会让你更痛苦）</li>
+<li><strong>只和过去的自己比：我今天比昨天好一点点吗？</strong></li>
+</ul>
+</li>
+<li><p><strong>保持身体健康</strong></p>
+<ul>
+<li>跑步（免费）</li>
+<li>俯卧撑、深蹲（免费）</li>
+<li>身体垮了，一切都完了</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h3 id="阶段5：长期规划（看10年后）"><a href="#阶段5：长期规划（看10年后）" class="headerlink" title="阶段5：长期规划（看10年后）"></a>阶段5：长期规划（看10年后）</h3><p><strong>第六步：不要陷入”临时工陷阱”</strong></p>
+<p><strong>什么是临时工陷阱？</strong></p>
+<ul>
+<li>一直做临时工、派遣工</li>
+<li>工资低、没保障、没技能积累</li>
+<li>35岁之后，连临时工都找不到了</li>
+<li>最后成为社会底层，老无所依</li>
+</ul>
+<p><strong>如何避免？</strong></p>
+<ul>
+<li><strong>必须在30岁之前，转到一个有积累的轨道上</strong></li>
+<li>这个轨道可以是：<ul>
+<li>正式工作（哪怕工资不高）</li>
+<li>自由职业（有技能、有客户）</li>
+<li>小生意（哪怕很小，但是自己的）</li>
+</ul>
+</li>
+</ul>
+<p><strong>我的10年计划：</strong></p>
+<figure class="highlight apache"><table><tr><td class="gutter hljs"><div class="hljs code-wrapper"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></div></td><td class="code"><div class="hljs code-wrapper"><pre><code class="hljs apache"><span class="hljs-attribute">23</span>-<span class="hljs-number">25</span>岁：打工+自学编程，生存+技能积累<br><span class="hljs-attribute">25</span>-<span class="hljs-number">28</span>岁：接外包+继续打工，增加收入+积累作品<br><span class="hljs-attribute">28</span>-<span class="hljs-number">30</span>岁：找一份正式IT工作，或者全职自由职业<br><span class="hljs-attribute">30</span>-<span class="hljs-number">35</span>岁：稳定收入，开始存养老金<br><span class="hljs-attribute">35</span>-<span class="hljs-number">40</span>岁：如果可能，买个小房子（或者继续租）<br><span class="hljs-attribute">40</span>岁+：不求富贵，但求温饱和尊严<br></code></pre></div></td></tr></table></figure>
+
+<p><strong>核心：不求逆袭,只求不掉队。</strong></p>
+<hr>
+<h3 id="阶段6：最坏的打算"><a href="#阶段6：最坏的打算" class="headerlink" title="阶段6：最坏的打算"></a>阶段6：最坏的打算</h3><p><strong>第七步：如果一切都失败了呢？</strong></p>
+<p><strong>最坏的情况：</strong></p>
+<ul>
+<li>40岁了，还是临时工</li>
+<li>没有积蓄，没有技能</li>
+<li>父母老了，需要照顾</li>
+<li>自己也老了，身体也不行了</li>
+</ul>
+<p><strong>那时候怎么办？</strong></p>
+<p><strong>日本的社会保障（虽然不多，但有）：</strong></p>
+<ol>
+<li><p>生活保护（类似低保）</p>
+<ul>
+<li>单身每月约13万日元</li>
+<li>可以维持基本生活</li>
+</ul>
+</li>
+<li><p>国民年金</p>
+<ul>
+<li>即使没有正式工作，也要交国民年金</li>
+<li>65岁后每月领约6.5万日元</li>
+</ul>
+</li>
+<li><p>便宜的公营住宅</p>
+<ul>
+<li>可以申请政府的廉租房</li>
+</ul>
+</li>
+</ol>
+<p><strong>也就是说：</strong></p>
+<ul>
+<li>日本的社会保障，能保证你不会饿死、不会流落街头</li>
+<li>但你会很穷，很没尊严</li>
+</ul>
+<p><strong>所以，哪怕再难，也要避免走到这一步。</strong></p>
+<hr>
+<h2 id="总结：如果我是日本冰河期的大学生"><a href="#总结：如果我是日本冰河期的大学生" class="headerlink" title="总结：如果我是日本冰河期的大学生"></a>总结：如果我是日本冰河期的大学生</h2><h3 id="短期（1-3年）："><a href="#短期（1-3年）：" class="headerlink" title="短期（1-3年）："></a>短期（1-3年）：</h3><ol>
+<li><strong>接受现实</strong>：我生不逢时，但这不是放弃的理由</li>
+<li><strong>降低成本</strong>：生存成本降到最低</li>
+<li><strong>找工作</strong>：任何能赚钱的工作，不挑</li>
+<li><strong>存钱</strong>：每月存3-8万日元</li>
+</ol>
+<h3 id="中期（3-10年）："><a href="#中期（3-10年）：" class="headerlink" title="中期（3-10年）："></a>中期（3-10年）：</h3><ol start="5">
+<li><strong>学技能</strong>：利用非工作时间，学一门能赚钱的技能（编程）</li>
+<li><strong>接私活</strong>：增加收入，积累作品</li>
+<li><strong>转轨道</strong>：30岁前转到有积累的轨道（正式工&#x2F;自由职业&#x2F;小生意）</li>
+</ol>
+<h3 id="长期（10年-）："><a href="#长期（10年-）：" class="headerlink" title="长期（10年+）："></a>长期（10年+）：</h3><ol start="8">
+<li><strong>稳定收入</strong>：不求富贵，但求温饱</li>
+<li><strong>存养老金</strong>：为老年做准备</li>
+<li><strong>保持尊严</strong>：不掉到社会最底层</li>
+</ol>
+<h3 id="心态："><a href="#心态：" class="headerlink" title="心态："></a>心态：</h3><ul>
+<li><strong>不期待逆袭，只求不掉队</strong></li>
+<li><strong>不和别人比，只和过去的自己比</strong></li>
+<li><strong>小目标，可实现，有反馈</strong></li>
+<li><strong>活下去，慢慢变好</strong></li>
+</ul>
+<hr>
+<h2 id="关键认知"><a href="#关键认知" class="headerlink" title="关键认知"></a>关键认知</h2><p><strong>1. 系统性问题，不是个人问题</strong></p>
+<ul>
+<li>冰河期是日本经济泡沫破裂的结果</li>
+<li>不是我不够努力</li>
+<li>但我要为这个结果买单</li>
+</ul>
+<p><strong>2. 愤怒和抱怨没有用</strong></p>
+<ul>
+<li>政府不会救你</li>
+<li>企业不会怜悯你</li>
+<li>只有你自己能救你自己</li>
+</ul>
+<p><strong>3. 时间是唯一的杠杆</strong></p>
+<ul>
+<li>我现在很穷，但我还年轻</li>
+<li>我有10年、20年的时间慢慢爬</li>
+<li>关键是不要停下，不要崩溃</li>
+</ul>
+<p><strong>4. 降低预期，保持韧性</strong></p>
+<ul>
+<li>不期待”成功”</li>
+<li>只期待”不失败”</li>
+<li>每天进步一点点，10年后会不一样</li>
+</ul>
+<hr>
+<h2 id="对比中国2026年的年轻人"><a href="#对比中国2026年的年轻人" class="headerlink" title="对比中国2026年的年轻人"></a>对比中国2026年的年轻人</h2><p><strong>日本冰河期 vs 中国当下：</strong></p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>日本冰河期（1993-2005）</th>
+<th>中国当下（2020s）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>经济</strong></td>
+<td>泡沫破裂后，低增长</td>
+<td>增长放缓，房地产崩盘</td>
+</tr>
+<tr>
+<td><strong>就业</strong></td>
+<td>正式工变派遣工</td>
+<td>灵活就业、裁员潮</td>
+</tr>
+<tr>
+<td><strong>房价</strong></td>
+<td>暴跌，但年轻人还是买不起</td>
+<td>高位，年轻人买不起</td>
+</tr>
+<tr>
+<td><strong>社保</strong></td>
+<td>有基础保障</td>
+<td>基础保障在萎缩</td>
+</tr>
+<tr>
+<td><strong>债务</strong></td>
+<td>政府债务高，但年轻人债务低</td>
+<td>年轻人债务高（房贷、消费贷）</td>
+</tr>
+<tr>
+<td><strong>人口</strong></td>
+<td>老龄化开始</td>
+<td>老龄化加速</td>
+</tr>
+<tr>
+<td><strong>出生率</strong></td>
+<td>下降</td>
+<td>暴跌（1465万→720万）</td>
+</tr>
+</tbody></table>
+<p><strong>关键区别：</strong></p>
+<ul>
+<li>日本有社会保障兜底（生活保护、国民年金）</li>
+<li>中国的社会保障比日本弱</li>
+</ul>
+<p><strong>所以：</strong></p>
+<ul>
+<li>日本冰河期的年轻人，最坏是”穷但不会饿死”</li>
+<li>中国当下的年轻人，如果失业+没有积蓄，可能更惨</li>
+</ul>
+<hr>
+<h2 id="所以，如果我是中国2026年找不到工作的大学生"><a href="#所以，如果我是中国2026年找不到工作的大学生" class="headerlink" title="所以，如果我是中国2026年找不到工作的大学生"></a>所以，如果我是中国2026年找不到工作的大学生</h2><p><strong>我会做的：</strong></p>
+<p>和日本冰河期类似，但要更激进：</p>
+<ol>
+<li><p><strong>降低生存成本到极限</strong></p>
+<ul>
+<li>回老家（如果可能）</li>
+<li>或者租城中村最便宜的房子</li>
+<li>每月生存成本控制在2000元以内</li>
+</ul>
+</li>
+<li><p><strong>找任何能赚钱的工作</strong></p>
+<ul>
+<li>外卖、快递、保安、清洁工</li>
+<li>目标：每月5000-8000元</li>
+</ul>
+</li>
+<li><p><strong>学一门可以远程工作的技能</strong></p>
+<ul>
+<li>编程、设计、翻译、写作</li>
+<li>利用互联网接私活</li>
+<li>不依赖本地就业市场</li>
+</ul>
+</li>
+<li><p><strong>存钱</strong></p>
+<ul>
+<li>每月存2000-4000元</li>
+<li>这是保命钱</li>
+</ul>
+</li>
+<li><p><strong>如果有机会：润</strong></p>
+<ul>
+<li>如果能学一门技能（编程、护理、技工）</li>
+<li>申请去发达国家（加拿大、澳洲、德国）</li>
+<li>哪怕做蓝领，也比在国内卷好</li>
+</ul>
+</li>
+<li><p><strong>如果润不了：不结婚、不生育、不买房</strong></p>
+<ul>
+<li>轻装上阵</li>
+<li>降低负债</li>
+<li>保持灵活性</li>
+</ul>
+</li>
+<li><p><strong>心态：这是生存战，不是奋斗史</strong></p>
+<ul>
+<li>不期待逆袭</li>
+<li>只求活下去</li>
+<li>等这个系统崩完了，再看有没有新机会</li>
+</ul>
+</li>
+</ol>
+<hr>
+<p><strong>这就是我的答案。</strong></p>
+<p><strong>如果我是日本冰河期找不到工作的大学生，我会这样做。</strong></p>
+<p><strong>如果我是中国2026年找不到工作的大学生，我也会这样做。</strong></p>
+<p><strong>核心逻辑：</strong></p>
+<ol>
+<li>承认现实（我生不逢时）</li>
+<li>降低成本（活下去）</li>
+<li>积累技能（找出路）</li>
+<li>保持韧性（不崩溃）</li>
+<li>等待时机（10年、20年）</li>
+</ol>
+<p><strong>不期待奇迹，只求不掉队。</strong></p>
+
+            </div>
+            <hr>
+            <div>
+              <div class="post-metas mb-3">
+                
+                
+                  <div class="post-meta">
+                    <i class="iconfont icon-tags"></i>
+                    
+                      <a class="hover-with-bg" href="/tags/View/">View</a>
+                    
+                  </div>
+                
+              </div>
+              
+              
+                <div class="post-prevnext">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/2026/11/21/3564596058.html">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">雅思口语课程-第四十二课-RMS09</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/11/21/3686730372.html">
+                        <span class="hidden-mobile">一个村镇银行职员的证词</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+
+            <div id="custom-recommendations" style="margin-top: 4rem; border-top: 1px dashed var(--sec-text-color); padding-top: 2rem; display: none;">
+              <div class="row">
+                <div class="col-md-6 mb-4">
+                  <h5 style="color: #00ffcc; font-weight: bold;"><i class="iconfont icon-link-fill"></i> 同题延伸</h5>
+                  <ul id="reco-similar" style="font-size: 0.9rem; list-style: none; padding-left: 0; margin-top: 1rem;"></ul>
+                </div>
+                <div class="col-md-6 mb-4">
+                  <h5 style="color: #ff9900; font-weight: bold;"><i class="iconfont icon-process"></i> 反直觉跳转</h5>
+                  <ul id="reco-divergent" style="font-size: 0.9rem; list-style: none; padding-left: 0; margin-top: 1rem;"></ul>
+                </div>
+              </div>
+            </div>
+
+          </article>
+        </div>
+      </div>
+    </div>
+    
+      <div class="d-none d-lg-block col-lg-2 toc-container" id="toc-ctn">
+        <div id="toc">
+  <p class="toc-header"><i class="iconfont icon-list"></i>&nbsp;目录</p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+      </div>
+    
+  </div>
+</div>
+
+
+
+<script>
+  (function() {
+    const currentTitle = "如果我是日本冰河期找不到工作的大学生"; 
+    fetch('/recommendations.json')
+      .then(res => res.json())
+      .then(data => {
+        const recos = data[currentTitle];
+        if (recos && (recos.similar.length > 0 || recos.divergent.length > 0)) {
+          document.getElementById('custom-recommendations').style.display = 'block';
+          
+          const renderList = (id, list, hoverColor) => {
+            const el = document.getElementById(id);
+            list.forEach(item => {
+              const li = document.createElement('li');
+              li.style.marginBottom = '12px';
+              li.innerHTML = `<a href="${item.url}" style="color: var(--text-color); text-decoration: none; border-bottom: 1px solid transparent; transition: all 0.2s;">
+                 · ${item.title}
+              </a>`;
+              const a = li.querySelector('a');
+              a.onmouseover = () => { a.style.color = hoverColor; a.style.borderBottom = `1px solid ${hoverColor}`; };
+              a.onmouseout = () => { a.style.color = 'var(--text-color)'; a.style.borderBottom = '1px solid transparent'; };
+              el.appendChild(li);
+            });
+          };
+
+          renderList('reco-similar', recos.similar, '#00ffcc');
+          renderList('reco-divergent', recos.divergent, '#ff9900');
+        }
+      })
+      .catch(err => {
+        console.log('Recommendation system skipped or file not found.');
+      });
+  })();
+</script>
+            
+
+                
+                  <a id="scroll-top-button" href="#" role="button">
+                    <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+                  </a>
+                  
+
+                    
+                      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v"
+                 for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+                        
+
+                          
+      </main>
+
+      <footer class="text-center mt-5 py-3">
+  <div class="footer-content">
+     <a href="https://whale3070.github.io/" target="_blank" rel="nofollow noopener"><span>Whale3070</span></a> 
+  </div>
+  
+  <div class="statistics">
+    
+    
+
+    
+  </div>
+
+
+  
+
+  
+</footer>
+<link href="/pagefind/pagefind-ui.css" rel="stylesheet">
+  <script src="/pagefind/pagefind-ui.js"></script>
+  <style>
+    /* 搜索框配色适配 */
+    #search { margin-top: 2rem; }
+    [data-user-color-scheme='dark'] .pagefind-ui {
+      --pagefind-ui-primary: #eeeeee;
+      --pagefind-ui-text: #eeeeee;
+      --pagefind-ui-background: #151515;
+      --pagefind-ui-border: #333;
+    }
+  </style>
+  <!-- 引入自定义字体CSS，覆盖Base64内联字体 -->
+  <link rel="stylesheet" href="/css/custom-font.css" type="text/css">
+    </body>
+
+ </html>

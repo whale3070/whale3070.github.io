@@ -1,0 +1,805 @@
+
+
+  <!DOCTYPE html>
+  <html lang="zh-CN" data-default-color-scheme=&#34;dark&#34; >
+  <style>
+    .text1
+    {
+    text-shadow: 0px 0px 2px #f2f3f2;
+    }
+    </style>
+
+  <script>
+    // 强制内网 IP 识别为安全上下文
+    if (window.location.hostname !== 'localhost' && window.location.protocol === 'http:') {
+        // 尝试手动映射 crypto 属性
+        if (!window.crypto.subtle && window.crypto.webkitSubtle) {
+            window.crypto.subtle = window.crypto.webkitSubtle;
+        }
+    }
+    
+    // 终极补丁：如果还是没有 subtle，则创建一个占位符避免报错
+    // 提示：这通常能解决加载报错，但如果插件强依赖原生加密，建议执行下面的“降级”预判
+    if (!window.isSecureContext) {
+        console.warn('当前环境非安全上下文，正在尝试兼容内网加密解密...');
+    }
+</script>
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/null">
+  <link rel="icon" type="image/png" href="/null">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="description" content="">
+  <meta name="author" content="John Doe">
+  <meta name="keywords" content="">
+  <title>cissp - whale3070&#39;s blog</title>
+
+  <link  rel="stylesheet" href="/css/bootstrap.min.css" />
+
+
+  <link  rel="stylesheet" href="/css/github-markdown.min.css" />
+  <link  rel="stylesheet" href="/lib/hint/hint.min.css" />
+
+  
+    
+    
+      
+      <link  rel="stylesheet" href="/js/styles/github-gist.min.css" />
+    
+  
+
+  
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_ba1fz6golrf.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_kmeydafke9r.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+<!-- 自定义样式保持在最底部 -->
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    var CONFIG = {"hostname":"whale3070.github.io","root":"/","version":"1.8.7","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":false},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"right","visible":"hover","icon":""},"progressbar":{"enable":false,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"copy_btn":true,"image_zoom":{"enable":false},"toc":{"enable":true,"headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":false,"onlypost":false},"web_analytics":{"enable":false,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null}}};
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<!-- SCRIPTS -->
+
+
+<script  src="/js/jquery.min.js" ></script>
+<script  src="/js/bootstrap.min.js" ></script>
+<script  src="/js/debouncer.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+<!-- Plugins -->
+
+
+
+
+  
+
+
+
+  <script  src="/js/tocbot.min.js" ></script>
+
+
+
+
+
+  <script  src="/js/anchor.min.js" ></script>
+
+
+
+  <script defer src="/js/clipboard.min.js" ></script>
+
+
+
+
+
+
+
+
+  <script  src="/js/local-search.js" ></script>
+  <script>
+    (function () {
+      var path = "/local-search.xml";
+      var inputArea = document.querySelector("#local-search-input");
+      inputArea.onclick = function () {
+        searchFunc(path, 'local-search-input', 'local-search-result');
+        this.onclick = null
+      }
+    })()
+  </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- 主题的启动项 保持在最底部 -->
+<script  src="/js/boot.js" ></script>
+
+
+<link rel="stylesheet" href="/pagefind/pagefind-ui.css">
+
+<div id="search" class="pagefind-search"></div>
+
+<script src="/pagefind/pagefind-ui.js"></script>
+<script>
+  window.addEventListener("DOMContentLoaded", () => {
+    if (!window.PagefindUI) {
+      console.error("PagefindUI not found. Check /pagefind/pagefind-ui.js");
+      return;
+    }
+    new PagefindUI({
+      element: "#search",
+      showSubResults: true
+    });
+  });
+</script>
+
+
+
+    <body>
+      <header style="height: 70vh;">
+        <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand"
+       href="/">&nbsp;<strong>InfoSec learning</strong>&nbsp;</a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                首页
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                归档
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                分类
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                关于
+              </a>
+            </li>
+          
+        
+		<li class="nav-item">
+          <a class="nav-link" href="/nav/">
+            <i class="iconfont icon-category-fill"></i>
+            <span>导航</span>
+          </a>
+        </li>
+		<li class="nav-item">
+          <a class="nav-link" href="/thought-map/">
+            <i class="iconfont icon-planet"></i>
+            <span>思想星系</span>
+          </a>
+        </li>
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" data-toggle="modal" data-target="#modalSearch">&nbsp;<i
+                class="iconfont icon-search"></i>&nbsp;</a>
+          </li>
+        
+        
+          
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+          <div class="banner" id="banner" false
+            style="background: url('/img/default.png') no-repeat center center;
+              background-size: cover;">
+              <div class="full-bg-img">
+                <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+                  <div class="page-header text-center fade-in-up">
+                    <span class="h2 text1" id="subtitle" title="cissp">
+                      
+                        cissp
+                      
+                    </span>
+        
+                    
+                      <div class="mt-3">
+  
+  
+    <span class="post-meta">
+      <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+      <time datetime="2026-11-30 21:42" pubdate>
+        2026年11月30日 晚上
+      </time>
+    </span>
+  
+</div>
+
+<div class="mt-1">
+  
+    
+    <span class="post-meta mr-2">
+      <i class="iconfont icon-chart"></i>
+      4.2k 字
+    </span>
+  
+
+  
+    
+    <span class="post-meta mr-2">
+      <i class="iconfont icon-clock-fill"></i>
+      
+      
+      47
+       分钟
+    </span>
+  
+
+  
+  
+</div>
+
+                    
+                  </div>
+                    
+                  </div>
+                  
+                </div>
+              </div>
+          </div>
+      </header>
+
+      <main>
+        
+          
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="d-none d-lg-block col-lg-2"></div>
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div class="py-5" id="board">
+          <article class="post-content mx-auto" data-pagefind-body>
+            <h1 style="display: none">cissp</h1>
+            
+            <div class="markdown-body">
+              <h1 id="为什么iSCSI能用作光纤通道的低成本替代方案？"><a href="#为什么iSCSI能用作光纤通道的低成本替代方案？" class="headerlink" title="为什么iSCSI能用作光纤通道的低成本替代方案？"></a>为什么iSCSI能用作光纤通道的低成本替代方案？</h1><h3 id="一句话核心（CISSP答题版）"><a href="#一句话核心（CISSP答题版）" class="headerlink" title="一句话核心（CISSP答题版）"></a>一句话核心（CISSP答题版）</h3><p><strong>iSCSI &#x3D; 把SCSI块存储命令封装在TCP&#x2F;IP上跑，复用通用以太网；FC光纤通道是一套独立、专用的存储网络，软硬件都专属，所以iSCSI成本更低，可以作为低成本替代方案</strong>。</p>
+<h3 id="分四点拆开讲"><a href="#分四点拆开讲" class="headerlink" title="分四点拆开讲"></a>分四点拆开讲</h3><ol>
+<li><strong>硬件成本差异（最主要）</strong><ul>
+<li>FC：必须专用<strong>FC HBA卡、FC光纤交换机、专用光纤模块</strong>，设备贵、产品线小众；需要单独建一套独立SAN存储网，和办公LAN分开两套布线、两套交换机。</li>
+<li>iSCSI：直接用普通服务器自带的<strong>以太网网卡、普通以太网交换机</strong>，不需要昂贵专用硬件；甚至可以复用现有的IP局域网，不用单独采购一整套存储交换设备。</li>
+</ul>
+</li>
+<li><strong>人员与运维成本</strong><ul>
+<li>FC是独立协议栈，需要专门学习FC fabric、zoning、buffer-to-buffer credit，人才稀缺、培训成本高。</li>
+<li>iSCSI跑TCP&#x2F;IP，运维人员本来就懂IP、以太网，不用额外学一套全新的存储网络体系，运维人力成本更低。</li>
+</ul>
+</li>
+<li><strong>协议本质：两者都是块存储SCSI</strong><ul>
+<li>FC：FCP（Fibre Channel Protocol），在光纤通道层承载SCSI；</li>
+<li>iSCSI：在TCP&#x2F;IP之上封装SCSI指令；<br> 对外给操作系统呈现的效果一致：<strong>都是块设备（SAN）</strong>，支持LUN、共享块存储，所以业务上可以替代FC的能力，只是底层传输载体换成以太网IP网络。</li>
+</ul>
+</li>
+<li><strong>代价（考点的坑，选择题经常考）</strong><br> iSCSI是低成本替代，<strong>不是同等性能替代</strong>：<ul>
+<li>TCP&#x2F;IP带来额外开销，延迟、抖动高于FC；</li>
+<li>普通以太网不是天然无损网络，容易拥塞；</li>
+<li>高IO、低延迟核心数据库场景，依然优先FC；iSCSI适合虚拟化、中小型业务、非极高IO压力场景。</li>
+</ul>
+</li>
+</ol>
+<h3 id="极简背诵版（适合刷题）"><a href="#极简背诵版（适合刷题）" class="headerlink" title="极简背诵版（适合刷题）"></a>极简背诵版（适合刷题）</h3><p>iSCSI通过TCP&#x2F;IP封装SCSI，使用通用以太网网卡和交换机，无需光纤通道专用HBA、FC交换机；复用现有IP网络与现有IP运维知识，硬件、运维成本大幅低于FC光纤通道，同样可以提供块级SAN存储访问，因此成为光纤通道的低成本替代方案。</p>
+<p>要不要我顺带区分一下 iSCSI、FCoE、NAS(NFS&#x2F;CIFS) 这一组容易混的CISSP考点？</p>
+<h1 id="在SAE模式下使用WPA3是什么意思"><a href="#在SAE模式下使用WPA3是什么意思" class="headerlink" title="在SAE模式下使用WPA3是什么意思?"></a>在SAE模式下使用WPA3是什么意思?</h1><p>SAE &#x3D; Simultaneous Authentication of Equals，对等实体同时验证（蜻蜓密钥交换 Dragonfly）；WPA3-Personal 就是用 SAE 替代 WPA2 的 PSK 预共享密钥，作为 Wi-Fi 密码认证的机制</p>
+<h1 id="WPA2-vs-WPA3（CISSP重点，精简-考点标注）"><a href="#WPA2-vs-WPA3（CISSP重点，精简-考点标注）" class="headerlink" title="WPA2 vs WPA3（CISSP重点，精简+考点标注）"></a>WPA2 vs WPA3（CISSP重点，精简+考点标注）</h1><blockquote>
+<p>先分清：WPA2&#x2F;WPA3 都分 <strong>Personal（个人）</strong> 和 <strong>Enterprise（企业802.1X）</strong>，差别主要在Personal侧。加密算法都是AES-CCM（CCMP），加密算法本身没变！</p>
+</blockquote>
+<h2 id="1-WPA2‑Personal（PSK）"><a href="#1-WPA2‑Personal（PSK）" class="headerlink" title="1. WPA2‑Personal（PSK）"></a>1. WPA2‑Personal（PSK）</h2><p>认证机制：<strong>PSK（预共享密钥）</strong></p>
+<ul>
+<li>PMK 由 SSID + 密码直接哈希算出，<strong>固定不变</strong></li>
+<li>抓到四次握手包 → 可以<strong>离线字典爆破</strong>（WPA2最经典漏洞）</li>
+<li>PMF（受保护管理帧）是<strong>可选</strong>，很多路由器默认不开，容易被去认证（deauth）踢人攻击</li>
+<li>无原生前向保密：密码一旦泄露，历史握手包都可以解密</li>
+</ul>
+<h2 id="2-WPA3‑Personal（SAE，蜻蜓Dragonfly）"><a href="#2-WPA3‑Personal（SAE，蜻蜓Dragonfly）" class="headerlink" title="2. WPA3‑Personal（SAE，蜻蜓Dragonfly）"></a>2. WPA3‑Personal（SAE，蜻蜓Dragonfly）</h2><p>认证机制：<strong>SAE（对等同时验证）</strong>，替代PSK</p>
+<ul>
+<li>每次协商带入随机因子，每次PMK不一样</li>
+<li>❌ <strong>不能离线爆破</strong>：每尝试一个密码，必须和AP在线交互一轮；AP可以限流、防暴力猜解</li>
+<li><strong>强制PMF</strong>：防护deauth、伪造管理帧攻击</li>
+<li>具备前向保密：就算后续密码泄露，之前捕获的流量无法解密</li>
+<li>抗弱密码：SAE本身设计降低弱密码攻击收益</li>
+</ul>
+<h2 id="3-WPA2‑Enterprise-WPA3‑Enterprise"><a href="#3-WPA2‑Enterprise-WPA3‑Enterprise" class="headerlink" title="3. WPA2‑Enterprise &#x2F; WPA3‑Enterprise"></a>3. WPA2‑Enterprise &#x2F; WPA3‑Enterprise</h2><p>两者底层都是 <strong>802.1X + EAP</strong>，认证方式没有换成SAE：</p>
+<ul>
+<li>WPA3 Enterprise 主要新增：<strong>192位安全套件（GCMP-256）</strong>，更高安全强度，用于政府、金融等高合规场景</li>
+<li>WPA2 Enterprise 只有AES 128位 CCMP</li>
+</ul>
+<h2 id="4-其他差异"><a href="#4-其他差异" class="headerlink" title="4. 其他差异"></a>4. 其他差异</h2><ul>
+<li>密码重试：WPA2没有在线防暴力机制；WPA3 SAE天然适合AP做失败计数、速率限制</li>
+<li>混合模式：路由器可以配置 WPA2&#x2F;WPA3‑Personal 混合，老设备走WPA2 PSK，新设备走SAE（代价：兼容模式下，依然存在WPA2的离线爆破风险）</li>
+<li>简单一句话：<strong>加密算法没变，变的是密钥协商和认证机制</strong></li>
+</ul>
+<h2 id="📌-考点坑（选择题高频错）"><a href="#📌-考点坑（选择题高频错）" class="headerlink" title="📌 考点坑（选择题高频错）"></a>📌 考点坑（选择题高频错）</h2><ol>
+<li>WPA3 ≠ 换了新加密算法，默认还是AES；只有WPA3 Enterprise 192套件是256位</li>
+<li>SAE只在WPA3 Personal使用，WPA3 Enterprise不用SAE</li>
+<li>只要开了WPA2&#x2F;WPA3混合模式，攻击者依然可以针对降级到WPA2的客户端做离线爆破</li>
+<li>PMF：WPA2可选，WPA3强制</li>
+</ol>
+<h2 id="✅-背诵短句"><a href="#✅-背诵短句" class="headerlink" title="✅ 背诵短句"></a>✅ 背诵短句</h2><p>WPA2 Personal 使用PSK，支持离线字典爆破，PMF可选；<br>WPA3 Personal 使用SAE蜻蜓密钥交换，无法离线爆破、强制PMF、支持前向保密；<br>企业版两者都基于802.1X，WPA3企业版额外提供192位高强度套件。</p>
+<p>如果你想要，我可以做成一行对比表格方便直接背。</p>
+<h1 id="SD-WAN是什么意思？"><a href="#SD-WAN是什么意思？" class="headerlink" title="SD-WAN是什么意思？"></a>SD-WAN是什么意思？</h1><h1 id="SD-WAN（软件定义广域网，Software-Defined-Wide-Area-Network）"><a href="#SD-WAN（软件定义广域网，Software-Defined-Wide-Area-Network）" class="headerlink" title="SD-WAN（软件定义广域网，Software-Defined Wide Area Network）"></a>SD-WAN（软件定义广域网，Software-Defined Wide Area Network）</h1><p>CISSP考点精简版：<br>一句话：<strong>把广域网的控制逻辑和物理线路分开，用软件统一调度多条外网线路，不用在每个路由器上手工配置。</strong></p>
+<h2 id="基础拆解"><a href="#基础拆解" class="headerlink" title="基础拆解"></a>基础拆解</h2><p>传统WAN（企业老广域网）：<br>企业分支连总部，大多是专线（MPLS），每个分支路由器独立配置；路由、策略、QoS都写在硬件设备里。</p>
+<ul>
+<li>缺点：改策略要逐台配置、部署慢、专线贵、链路故障切换慢。</li>
+</ul>
+<p>SD-WAN：</p>
+<ul>
+<li><strong>控制平面（大脑）</strong>：集中的控制器，下发策略（哪些应用走哪条线路、优先级、安全策略）</li>
+<li><strong>数据平面（转发）</strong>：分支的SD-WAN CPE设备，负责按控制器的规则转发流量</li>
+<li>可以同时混合多种线路：MPLS专线、普通宽带、4G&#x2F;5G、互联网光纤</li>
+</ul>
+<h2 id="核心能力（考试常考）"><a href="#核心能力（考试常考）" class="headerlink" title="核心能力（考试常考）"></a>核心能力（考试常考）</h2><ol>
+<li><strong>应用感知路由</strong>：识别流量是什么应用（Office 365、视频会议、数据库），自动选最优链路<br> 例：会议流量走低延迟专线，普通文件下载走便宜宽带</li>
+<li><strong>链路多活+自动故障切换</strong>：一条线路断了，流量自动切到别的链路，业务无感</li>
+<li><strong>集中管理</strong>：总部控制器统一下发安全、QoS、访问策略，分支不用逐个改配置</li>
+<li>通常内置安全：集成防火墙、IPS、ZTNA、加密隧道（很多SD-WAN自带SASE能力）</li>
+</ol>
+<h2 id="和传统MPLS对比（高频考点）"><a href="#和传统MPLS对比（高频考点）" class="headerlink" title="和传统MPLS对比（高频考点）"></a>和传统MPLS对比（高频考点）</h2><ul>
+<li>MPLS：专用私有线路，稳定、延迟低，价格贵，配置繁琐</li>
+<li>SD-WAN：可以复用互联网廉价线路，灵活调度；很多场景用来替代或者补充MPLS</li>
+</ul>
+<h2 id="两个容易混淆的词"><a href="#两个容易混淆的词" class="headerlink" title="两个容易混淆的词"></a>两个容易混淆的词</h2><ul>
+<li>SD-WAN：侧重<strong>广域网流量调度、链路优化</strong></li>
+<li>SASE（安全访问服务边缘）：SD-WAN + 云原生安全能力（安全服务都放云端），是SD-WAN的进阶融合方案</li>
+</ul>
+<h2 id="考点坑点"><a href="#考点坑点" class="headerlink" title="考点坑点"></a>考点坑点</h2><p>SD-WAN 不是一种传输线路，<strong>是一套架构&#x2F;控制方式</strong>；它可以跑在MPLS、互联网、5G等各种底层链路上。<br>它的核心思想继承SDN（软件定义网络）：<strong>控制面与转发面分离</strong>。</p>
+<h2 id="背诵短句"><a href="#背诵短句" class="headerlink" title="背诵短句"></a>背诵短句</h2><p>SD-WAN即软件定义广域网，基于SDN思想，控制面与转发面分离；集中控制器统一下发策略，可混合多条不同类型广域网链路，基于应用智能选路，实现链路冗余、简化运维，常用来替代昂贵的MPLS专线。</p>
+<p>要不要我顺带区分 SDN、SD-WAN、SASE 三者？CISSP经常放一起出选择题。</p>
+<h1 id="LiFi（Light-Fidelity，光保真）-vs-WiFi（Wireless-Fidelity，无线保真）｜CISSP考点版"><a href="#LiFi（Light-Fidelity，光保真）-vs-WiFi（Wireless-Fidelity，无线保真）｜CISSP考点版" class="headerlink" title="LiFi（Light Fidelity，光保真） vs WiFi（Wireless Fidelity，无线保真）｜CISSP考点版"></a>LiFi（Light Fidelity，光保真） vs WiFi（Wireless Fidelity，无线保真）｜CISSP考点版</h1><p>一句话核心：<strong>WiFi用无线电波（射频RF）；LiFi用可见光&#x2F;红外光（光调制），二者都是无线局域网，但物理传输介质完全不一样</strong></p>
+<h2 id="对比要点（按考试重点排序）"><a href="#对比要点（按考试重点排序）" class="headerlink" title="对比要点（按考试重点排序）"></a>对比要点（按考试重点排序）</h2><ol>
+<li><strong>传输介质</strong></li>
+</ol>
+<ul>
+<li>WiFi：射频无线电波（2.4G&#x2F;5G&#x2F;6G），802.11a&#x2F;b&#x2F;g&#x2F;n&#x2F;ac&#x2F;ax</li>
+<li>LiFi：LED灯光高速明暗闪烁调制（人眼看不见），可见光&#x2F;红外，IEEE 802.11bb标准</li>
+</ul>
+<ol start="2">
+<li><strong>穿墙能力（安全考点重中之重）</strong></li>
+</ol>
+<ul>
+<li>WiFi：<strong>可以穿透墙壁</strong>，信号跑到房间外面；攻击者在墙外就能抓包监听、爆破WPA2&#x2F;WPA3</li>
+<li>LiFi：<strong>光不能穿透不透明墙体</strong>，信号被墙挡住；天然物理隔离，墙外无法窃听，物理层面安全性更强（但依然要加密）</li>
+</ul>
+<ol start="3">
+<li><strong>遮挡与视距</strong></li>
+</ol>
+<ul>
+<li>WiFi：非视距，人体、家具只会衰减信号，不会直接断连</li>
+<li>LiFi：<strong>需要视距</strong>，手、物体挡住光源，通信直接中断；强光（太阳光）会干扰LiFi信号</li>
+</ul>
+<ol start="4">
+<li><strong>频谱与带宽</strong></li>
+</ol>
+<ul>
+<li>WiFi：射频频谱稀缺，大量设备容易拥堵、互相干扰</li>
+<li>LiFi：可见光频谱极大，带宽远大于射频，几乎不怕同频干扰；适合高密度终端场景（医院、机舱），不会干扰射频敏感设备（医疗仪器）</li>
+</ul>
+<ol start="5">
+<li><strong>覆盖范围</strong></li>
+</ol>
+<ul>
+<li>WiFi：室内几十米</li>
+<li>LiFi：一般最多10米，局限在灯光照射范围内</li>
+</ul>
+<ol start="6">
+<li><strong>设备现状</strong></li>
+</ol>
+<ul>
+<li>WiFi：成熟，手机、电脑自带网卡，普及</li>
+<li>LiFi：属于补充技术，设备需要额外光电接收模块，<strong>不是用来替代WiFi，是互补</strong></li>
+</ul>
+<ol start="7">
+<li><strong>安全补充（考题坑）</strong><br>✅ LiFi天然物理边界强，但<strong>不代表不用加密</strong>；依然可以使用WPA3这类上层加密机制。<br>✅ WiFi的风险是射频外泄；LiFi的风险是：只要在同一个房间、光线能照到，一样可以被房间内的人窃听。</li>
+</ol>
+<h2 id="背诵短句（刷题用）"><a href="#背诵短句（刷题用）" class="headerlink" title="背诵短句（刷题用）"></a>背诵短句（刷题用）</h2><p>WiFi：射频无线电，可穿墙，覆盖远，设备成熟普及，信号易外泄被墙外监听；<br>LiFi：LED光调制通信，光不能穿墙、依赖视距，射频无干扰，物理隔离性更好，覆盖短，属于补充通信方案。</p>
+<h2 id="典型考题场景"><a href="#典型考题场景" class="headerlink" title="典型考题场景"></a>典型考题场景</h2><p>问：哪个无线技术天然具备物理隔离，信号无法穿出房间？ → LiFi<br>问：手术室、飞机上不能用射频、怕干扰医疗设备，优先选？ → LiFi</p>
+<p>要不要我把这个和蓝牙、NFC、Zigbee放一起做一个无线技术速记清单？</p>
+<h1 id="1000BASE-T（CISSP考点版，IEEE-802-3ab）"><a href="#1000BASE-T（CISSP考点版，IEEE-802-3ab）" class="headerlink" title="1000BASE-T（CISSP考点版，IEEE 802.3ab）"></a>1000BASE-T（CISSP考点版，IEEE 802.3ab）</h1><p>先拆名字：</p>
+<ul>
+<li><strong>1000</strong>：速率 1000 Mbps（1Gbps，千兆）</li>
+<li><strong>BASE</strong>：基带传输（以太网基带信号）</li>
+<li><strong>T</strong> &#x3D; Twisted-pair，双绞线（UTP非屏蔽双绞线）</li>
+</ul>
+<p>一句话：<strong>运行在普通RJ45双绞线上面的千兆以太网标准</strong></p>
+<h2 id="核心要点（考试重点）"><a href="#核心要点（考试重点）" class="headerlink" title="核心要点（考试重点）"></a>核心要点（考试重点）</h2><ol>
+<li><strong>线缆要求</strong>：Cat5e（超五类）及以上双绞线；Cat5老线很多不稳，规范推荐Cat5e&#x2F;Cat6</li>
+<li><strong>最大距离：100米</strong>（和10BASE-T、100BASE-TX一样）</li>
+<li>✅ 关键区别（高频坑）：<ul>
+<li>10BASE-T &#x2F; 100BASE-TX：只用<strong>2对线</strong>（1&#x2F;2发，3&#x2F;6收）</li>
+<li><strong>1000BASE-T：4对线全部同时双向收发</strong>，靠回声抵消技术实现全双工，每一对线同时发+收，PAM-5编码</li>
+</ul>
+</li>
+<li>接口：标准RJ45水晶头，<strong>向下兼容10M&#x2F;100M</strong>，自动协商（auto-negotiation是强制要求）</li>
+<li>全双工，双向各1Gbps</li>
+</ol>
+<h2 id="对比同系列千兆（选择题经常放一起）"><a href="#对比同系列千兆（选择题经常放一起）" class="headerlink" title="对比同系列千兆（选择题经常放一起）"></a>对比同系列千兆（选择题经常放一起）</h2><ul>
+<li>1000BASE-T：双绞线，100m，机房桌面、办公接入（最常用）</li>
+<li>1000BASE-SX：多模光纤，短距离</li>
+<li>1000BASE-LX：单模光纤，长距离</li>
+</ul>
+<h2 id="背诵短句-1"><a href="#背诵短句-1" class="headerlink" title="背诵短句"></a>背诵短句</h2><p>1000BASE-T是双绞线千兆以太网，Cat5e及以上网线，最长100米；4对线双向同时传输，向下兼容百兆&#x2F;十兆，是局域网最普遍的千兆接入标准。</p>
+<h2 id="补充安全-蓝军小关联"><a href="#补充安全-蓝军小关联" class="headerlink" title="补充安全&#x2F;蓝军小关联"></a>补充安全&#x2F;蓝军小关联</h2><p>它是普通内网最常见接入；抓包、ARP欺骗、VLAN跳跃的流量大多跑在这个物理层。</p>
+<p>要不要我把 10BASE-T &#x2F; 100BASE-TX &#x2F; 1000BASE-T &#x2F; 10GBASE-T 做成一张对比表？ </p>
+<h1 id="基于HTML5的虚拟专用网，是什么意思"><a href="#基于HTML5的虚拟专用网，是什么意思" class="headerlink" title="基于HTML5的虚拟专用网，是什么意思"></a>基于HTML5的虚拟专用网，是什么意思</h1><p>简单说：</p>
+<blockquote>
+<p><strong>基于 HTML5 的虚拟专用网（HTML5 VPN）</strong>，本质是一类 <strong>SSL&#x2F;TLS VPN（WebVPN）</strong>，用户不用安装专门的 VPN 客户端，直接打开浏览器、访问企业的网页门户，就能安全访问内网资源。</p>
+</blockquote>
+<h3 id="工作方式"><a href="#工作方式" class="headerlink" title="工作方式"></a>工作方式</h3><ol>
+<li>用户在浏览器打开 VPN 网关的登录页面（HTTPS）。</li>
+<li>完成账号、密码、MFA 认证。</li>
+<li>浏览器和网关之间建立 TLS 加密隧道。</li>
+<li>网关把内网网页、文件、应用代理转发给浏览器，页面通过 HTML5 渲染出来。</li>
+</ol>
+<h3 id="特点"><a href="#特点" class="headerlink" title="特点"></a>特点</h3><ul>
+<li><strong>免客户端（Clientless）</strong>：不需要装 OpenVPN、AnyConnect 这类软件，浏览器即可使用。</li>
+<li><strong>跨平台</strong>：Windows、Mac、手机、平板，只要有浏览器就行。</li>
+<li><strong>走 443 端口</strong>：和普通 HTTPS 网站一样，很容易穿过公司或酒店防火墙。</li>
+<li><strong>通常是应用级访问</strong>：一般只开放指定的 Web 应用，不是把整台设备全部接入内网（和传统 IPsec&#x2F;全隧道 VPN 不一样）。</li>
+</ul>
+<h3 id="容易混淆的点"><a href="#容易混淆的点" class="headerlink" title="容易混淆的点"></a>容易混淆的点</h3><ul>
+<li>它不是“浏览器自动把你所有流量都代理出去”的那种消费级 VPN。</li>
+<li>严格来讲，底层加密用的是 TLS（老叫法 SSL），HTML5 只是前端页面和交互能力，所以很多教材里也叫 <strong>SSL VPN &#x2F; WebVPN</strong>。</li>
+</ul>
+<h3 id="典型场景"><a href="#典型场景" class="headerlink" title="典型场景"></a>典型场景</h3><p>公司员工在家，浏览器登录门户，访问内部 OA、邮箱、Web 管理后台，而不用装客户端。</p>
+<p>如果你在备考 CISSP，考点记这句就够：</p>
+<blockquote>
+<p>HTML5 VPN 属于 SSL&#x2F;TLS VPN，基于浏览器、无需安装客户端，通过 HTTPS 隧道提供远程访问。</p>
+</blockquote>
+<p>要不要我顺便对比一下 <strong>IPsec VPN、SSL VPN、HTML5&#x2F;WebVPN</strong> 的考点差异？</p>
+<h1 id="RTO"><a href="#RTO" class="headerlink" title="RTO"></a>RTO</h1><p><strong>RTO &#x3D; Recovery Time Objective，恢复时间目标</strong></p>
+<p>指灾难发生、业务中断之后，系统必须在多长时间内恢复可用，这是允许的<strong>最长停机时间</strong>。</p>
+<ul>
+<li><strong>RTO 看的是：能停多久。</strong></li>
+<li>举例：RTO &#x3D; 30 分钟，意思是故障发生后，业务必须在 30 分钟内恢复，否则造成不可接受的损失。</li>
+<li>RTO 越小，要求越高，需要热备、自动故障切换、集群等方案，成本也更高。</li>
+</ul>
+<h3 id="和-RPO-的对比（CISSP-高频考点）"><a href="#和-RPO-的对比（CISSP-高频考点）" class="headerlink" title="和 RPO 的对比（CISSP 高频考点）"></a>和 RPO 的对比（CISSP 高频考点）</h3><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>全称</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>RTO</strong></td>
+<td>Recovery Time Objective</td>
+<td>恢复时间目标，允许的最长停机时间</td>
+</tr>
+<tr>
+<td><strong>RPO</strong></td>
+<td>Recovery Point Objective</td>
+<td>恢复点目标，允许丢失多少数据（时间往前回溯）</td>
+</tr>
+</tbody></table>
+<p>一句话记忆：</p>
+<blockquote>
+<p><strong>RTO 关心“多久恢复”，RPO 关心“丢多少数据”。</strong></p>
+</blockquote>
+<p>补充区分：</p>
+<ul>
+<li><strong>MTTR（平均修复时间）</strong>：实际平均修复耗时，是实测值；RTO 是业务设定的目标值。</li>
+</ul>
+<p>要不要我再顺带讲一下 MTD、RTO、RPO 这一组的易混题？</p>
+<h1 id="CAPEC，-STIX，TAXII是什么意思"><a href="#CAPEC，-STIX，TAXII是什么意思" class="headerlink" title="CAPEC， STIX，TAXII是什么意思"></a>CAPEC， STIX，TAXII是什么意思</h1><p>这三个都是威胁情报领域的标准，CISSP 经常一起考，最容易混淆的就是“谁是格式、谁是协议、谁是目录”。</p>
+<h3 id="1-CAPEC"><a href="#1-CAPEC" class="headerlink" title="1. CAPEC"></a>1. CAPEC</h3><p><strong>Common Attack Pattern Enumeration and Classification</strong><br>常见攻击模式枚举与分类（MITRE 维护）。</p>
+<p>它是一个<strong>公开的攻击模式目录</strong>，把攻击者常用的手法标准化归类，比如 SQL 注入、中间人攻击、会话劫持、钓鱼等。</p>
+<ul>
+<li><strong>作用</strong>：描述攻击者“怎么打”（攻击手法 &#x2F; TTP）。</li>
+<li><strong>定位</strong>：是知识库、目录，不是传输协议。</li>
+</ul>
+<h3 id="2-STIX"><a href="#2-STIX" class="headerlink" title="2. STIX"></a>2. STIX</h3><p><strong>Structured Threat Information eXpression</strong><br>结构化威胁信息表达式。</p>
+<p>它是一套<strong>威胁情报的描述格式&#x2F;语言</strong>，用标准化结构来表达威胁信息，比如：</p>
+<ul>
+<li><p>威胁指标（Indicator：恶意 IP、域名、Hash）</p>
+</li>
+<li><p>攻击者（Threat Actor）</p>
+</li>
+<li><p>恶意软件（Malware）</p>
+</li>
+<li><p>攻击活动（Campaign）</p>
+</li>
+<li><p>攻击模式（引用 CAPEC）</p>
+</li>
+<li><p>漏洞、处置建议等</p>
+</li>
+<li><p><strong>作用</strong>：定义“情报长什么样、怎么写”。</p>
+</li>
+<li><p><strong>定位</strong>：数据格式，不是协议。</p>
+</li>
+</ul>
+<h3 id="3-TAXII"><a href="#3-TAXII" class="headerlink" title="3. TAXII"></a>3. TAXII</h3><p><strong>Trusted Automated eXchange of Indicator Information</strong><br>可信自动化指标信息交换。</p>
+<p>它是一个<strong>应用层传输协议</strong>（基于 HTTPS），用来在不同组织、不同安全系统之间自动交换 STIX 格式的威胁情报。</p>
+<ul>
+<li><strong>作用</strong>：负责“把 STIX 情报传过去”。</li>
+<li><strong>定位</strong>：传输协议。</li>
+</ul>
+<hr>
+<h3 id="一句话串起来"><a href="#一句话串起来" class="headerlink" title="一句话串起来"></a>一句话串起来</h3><blockquote>
+<p><strong>CAPEC 是攻击手法目录，STIX 是情报的书写格式，TAXII 是传输 STIX 情报的协议。</strong></p>
+</blockquote>
+<p>类比：</p>
+<ul>
+<li><strong>CAPEC</strong>：菜谱库（有哪些菜、怎么做）</li>
+<li><strong>STIX</strong>：菜谱的标准化书写格式</li>
+<li><strong>TAXII</strong>：快递，把这份菜谱发给别人</li>
+</ul>
+<h3 id="考题区分记忆"><a href="#考题区分记忆" class="headerlink" title="考题区分记忆"></a>考题区分记忆</h3><table>
+<thead>
+<tr>
+<th>名称</th>
+<th>类型</th>
+<th>核心</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAPEC</td>
+<td>攻击模式目录（MITRE）</td>
+<td>攻击者的手法</td>
+</tr>
+<tr>
+<td>STIX</td>
+<td>威胁情报描述格式</td>
+<td>情报怎么表达</td>
+</tr>
+<tr>
+<td>TAXII</td>
+<td>情报交换协议</td>
+<td>情报怎么传输</td>
+</tr>
+</tbody></table>
+<p>顺带补一组常一起出现的：</p>
+<ul>
+<li><strong>CWE</strong>：通用弱点枚举，描述软件本身的缺陷。</li>
+<li><strong>CVE</strong>：公开漏洞编号。</li>
+<li><strong>ATT&amp;CK</strong>：攻击者战术技术框架。</li>
+</ul>
+<p>要不要我把 CAPEC、CWE、CVE、ATT&amp;CK、STIX、TAXII 整理成一张 CISSP 速记表？</p>
+
+            </div>
+            <hr>
+            <div>
+              <div class="post-metas mb-3">
+                
+                
+              </div>
+              
+              
+                <div class="post-prevnext">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/2026/12/02/1776943643.html">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">96岁的巴菲特与48岁的大S：女人最高级的活法，是做“复利”而不是“消耗品”</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/11/30/1435361449.html">
+                        <span class="hidden-mobile">男性优势是幻觉：制度正在自我毁灭</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+
+            <div id="custom-recommendations" style="margin-top: 4rem; border-top: 1px dashed var(--sec-text-color); padding-top: 2rem; display: none;">
+              <div class="row">
+                <div class="col-md-6 mb-4">
+                  <h5 style="color: #00ffcc; font-weight: bold;"><i class="iconfont icon-link-fill"></i> 同题延伸</h5>
+                  <ul id="reco-similar" style="font-size: 0.9rem; list-style: none; padding-left: 0; margin-top: 1rem;"></ul>
+                </div>
+                <div class="col-md-6 mb-4">
+                  <h5 style="color: #ff9900; font-weight: bold;"><i class="iconfont icon-process"></i> 反直觉跳转</h5>
+                  <ul id="reco-divergent" style="font-size: 0.9rem; list-style: none; padding-left: 0; margin-top: 1rem;"></ul>
+                </div>
+              </div>
+            </div>
+
+          </article>
+        </div>
+      </div>
+    </div>
+    
+      <div class="d-none d-lg-block col-lg-2 toc-container" id="toc-ctn">
+        <div id="toc">
+  <p class="toc-header"><i class="iconfont icon-list"></i>&nbsp;目录</p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+      </div>
+    
+  </div>
+</div>
+
+
+
+<script>
+  (function() {
+    const currentTitle = "cissp"; 
+    fetch('/recommendations.json')
+      .then(res => res.json())
+      .then(data => {
+        const recos = data[currentTitle];
+        if (recos && (recos.similar.length > 0 || recos.divergent.length > 0)) {
+          document.getElementById('custom-recommendations').style.display = 'block';
+          
+          const renderList = (id, list, hoverColor) => {
+            const el = document.getElementById(id);
+            list.forEach(item => {
+              const li = document.createElement('li');
+              li.style.marginBottom = '12px';
+              li.innerHTML = `<a href="${item.url}" style="color: var(--text-color); text-decoration: none; border-bottom: 1px solid transparent; transition: all 0.2s;">
+                 · ${item.title}
+              </a>`;
+              const a = li.querySelector('a');
+              a.onmouseover = () => { a.style.color = hoverColor; a.style.borderBottom = `1px solid ${hoverColor}`; };
+              a.onmouseout = () => { a.style.color = 'var(--text-color)'; a.style.borderBottom = '1px solid transparent'; };
+              el.appendChild(li);
+            });
+          };
+
+          renderList('reco-similar', recos.similar, '#00ffcc');
+          renderList('reco-divergent', recos.divergent, '#ff9900');
+        }
+      })
+      .catch(err => {
+        console.log('Recommendation system skipped or file not found.');
+      });
+  })();
+</script>
+            
+
+                
+                  <a id="scroll-top-button" href="#" role="button">
+                    <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+                  </a>
+                  
+
+                    
+                      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v"
+                 for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+                        
+
+                          
+      </main>
+
+      <footer class="text-center mt-5 py-3">
+  <div class="footer-content">
+     <a href="https://whale3070.github.io/" target="_blank" rel="nofollow noopener"><span>Whale3070</span></a> 
+  </div>
+  
+  <div class="statistics">
+    
+    
+
+    
+  </div>
+
+
+  
+
+  
+</footer>
+<link href="/pagefind/pagefind-ui.css" rel="stylesheet">
+  <script src="/pagefind/pagefind-ui.js"></script>
+  <style>
+    /* 搜索框配色适配 */
+    #search { margin-top: 2rem; }
+    [data-user-color-scheme='dark'] .pagefind-ui {
+      --pagefind-ui-primary: #eeeeee;
+      --pagefind-ui-text: #eeeeee;
+      --pagefind-ui-background: #151515;
+      --pagefind-ui-border: #333;
+    }
+  </style>
+  <!-- 引入自定义字体CSS，覆盖Base64内联字体 -->
+  <link rel="stylesheet" href="/css/custom-font.css" type="text/css">
+    </body>
+
+ </html>

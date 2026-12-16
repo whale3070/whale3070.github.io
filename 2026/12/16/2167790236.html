@@ -1,0 +1,559 @@
+
+
+  <!DOCTYPE html>
+  <html lang="zh-CN" data-default-color-scheme=&#34;dark&#34; >
+  <style>
+    .text1
+    {
+    text-shadow: 0px 0px 2px #f2f3f2;
+    }
+    </style>
+
+  <script>
+    // 强制内网 IP 识别为安全上下文
+    if (window.location.hostname !== 'localhost' && window.location.protocol === 'http:') {
+        // 尝试手动映射 crypto 属性
+        if (!window.crypto.subtle && window.crypto.webkitSubtle) {
+            window.crypto.subtle = window.crypto.webkitSubtle;
+        }
+    }
+    
+    // 终极补丁：如果还是没有 subtle，则创建一个占位符避免报错
+    // 提示：这通常能解决加载报错，但如果插件强依赖原生加密，建议执行下面的“降级”预判
+    if (!window.isSecureContext) {
+        console.warn('当前环境非安全上下文，正在尝试兼容内网加密解密...');
+    }
+</script>
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/null">
+  <link rel="icon" type="image/png" href="/null">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="description" content="">
+  <meta name="author" content="John Doe">
+  <meta name="keywords" content="">
+  <title>他问AI这是不是诈骗，我去了现场 - whale3070&#39;s blog</title>
+
+  <link  rel="stylesheet" href="/css/bootstrap.min.css" />
+
+
+  <link  rel="stylesheet" href="/css/github-markdown.min.css" />
+  <link  rel="stylesheet" href="/lib/hint/hint.min.css" />
+
+  
+    
+    
+      
+      <link  rel="stylesheet" href="/js/styles/github-gist.min.css" />
+    
+  
+
+  
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_ba1fz6golrf.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_kmeydafke9r.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+<!-- 自定义样式保持在最底部 -->
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    var CONFIG = {"hostname":"whale3070.github.io","root":"/","version":"1.8.7","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":false},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"right","visible":"hover","icon":""},"progressbar":{"enable":false,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"copy_btn":true,"image_zoom":{"enable":false},"toc":{"enable":true,"headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":false,"onlypost":false},"web_analytics":{"enable":false,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null}}};
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<!-- SCRIPTS -->
+
+
+<script  src="/js/jquery.min.js" ></script>
+<script  src="/js/bootstrap.min.js" ></script>
+<script  src="/js/debouncer.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+<!-- Plugins -->
+
+
+
+
+  
+
+
+
+  <script  src="/js/tocbot.min.js" ></script>
+
+
+
+
+
+  <script  src="/js/anchor.min.js" ></script>
+
+
+
+  <script defer src="/js/clipboard.min.js" ></script>
+
+
+
+
+
+
+
+
+  <script  src="/js/local-search.js" ></script>
+  <script>
+    (function () {
+      var path = "/local-search.xml";
+      var inputArea = document.querySelector("#local-search-input");
+      inputArea.onclick = function () {
+        searchFunc(path, 'local-search-input', 'local-search-result');
+        this.onclick = null
+      }
+    })()
+  </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- 主题的启动项 保持在最底部 -->
+<script  src="/js/boot.js" ></script>
+
+
+<link rel="stylesheet" href="/pagefind/pagefind-ui.css">
+
+<div id="search" class="pagefind-search"></div>
+
+<script src="/pagefind/pagefind-ui.js"></script>
+<script>
+  window.addEventListener("DOMContentLoaded", () => {
+    if (!window.PagefindUI) {
+      console.error("PagefindUI not found. Check /pagefind/pagefind-ui.js");
+      return;
+    }
+    new PagefindUI({
+      element: "#search",
+      showSubResults: true
+    });
+  });
+</script>
+
+
+
+    <body>
+      <header style="height: 70vh;">
+        <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand"
+       href="/">&nbsp;<strong>InfoSec learning</strong>&nbsp;</a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                首页
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                归档
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                分类
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                关于
+              </a>
+            </li>
+          
+        
+		<li class="nav-item">
+          <a class="nav-link" href="/nav/">
+            <i class="iconfont icon-category-fill"></i>
+            <span>导航</span>
+          </a>
+        </li>
+		<li class="nav-item">
+          <a class="nav-link" href="/thought-map/">
+            <i class="iconfont icon-planet"></i>
+            <span>思想星系</span>
+          </a>
+        </li>
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" data-toggle="modal" data-target="#modalSearch">&nbsp;<i
+                class="iconfont icon-search"></i>&nbsp;</a>
+          </li>
+        
+        
+          
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+          <div class="banner" id="banner" false
+            style="background: url('/img/default.png') no-repeat center center;
+              background-size: cover;">
+              <div class="full-bg-img">
+                <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+                  <div class="page-header text-center fade-in-up">
+                    <span class="h2 text1" id="subtitle" title="他问AI这是不是诈骗，我去了现场">
+                      
+                        他问AI这是不是诈骗，我去了现场
+                      
+                    </span>
+        
+                    
+                      <div class="mt-3">
+  
+  
+    <span class="post-meta">
+      <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+      <time datetime="2026-12-16 16:18" pubdate>
+        2026年12月16日 下午
+      </time>
+    </span>
+  
+</div>
+
+<div class="mt-1">
+  
+    
+    <span class="post-meta mr-2">
+      <i class="iconfont icon-chart"></i>
+      1.8k 字
+    </span>
+  
+
+  
+    
+    <span class="post-meta mr-2">
+      <i class="iconfont icon-clock-fill"></i>
+      
+      
+      18
+       分钟
+    </span>
+  
+
+  
+  
+</div>
+
+                    
+                  </div>
+                    
+                  </div>
+                  
+                </div>
+              </div>
+          </div>
+      </header>
+
+      <main>
+        
+          
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="d-none d-lg-block col-lg-2"></div>
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div class="py-5" id="board">
+          <article class="post-content mx-auto" data-pagefind-body>
+            <h1 style="display: none">他问AI这是不是诈骗，我去了现场</h1>
+            
+            <div class="markdown-body">
+              <p>他从B站关注我，土木工程专业，只知道要转行。Solidity审计听起来高薪。</p>
+<p>B站上这类视频很多，画面是一个漏洞、一笔奖金、一份手敲就能学会的课。课卖出去，作者就有收入。他后来有没有饭碗，和这门课无关。视频不下架。</p>
+<p>他的学法是手敲代码，像语文背课文，多背几遍就熟。课文里的漏洞是作者留好的，背下来认得的是同一道题。他在微信里说已经挖到2000元，拿来证明成果。</p>
+<p>2000元总额。端盘子一个月4000，摇奶茶也不止这个数。如果这是学了几个月的成果，时薪是多少？</p>
+<p>他还要和我比谁先挖到漏洞。有时候一天几十条消息。我说我不回的话，不要超过三条。他不听。后来我不理了，他又嘲讽，好像是我受不了他。</p>
+<p>他把我当竞争对手，是因为他还活在课程营造的那个世界里。那个世界里有排行榜、有进度条、有人可以比。现实的市场没有这个结构。</p>
+<hr>
+<p>2025年11月，我开始学web3。</p>
+<p>我也不懂。我以为可以转审计。我有差不多10年网安经验，2016年开始自学网络安全，2018年休学去北京的网安公司实习半年，从那时开始做安全。那时候我20岁。</p>
+<p>我以为有这个基础，再学Solidity，审计岗应该能转。</p>
+<p>直到我参加黑客松，遇到真正在区块链行业做开发的人。直到我加入web3交易所。直到我和持牌、非持牌交易所的HR聊天。我才知道这个行业。</p>
+<hr>
+<p>2025年11月到2026年6月，我做了这些事：</p>
+<p>加入tintinland的免费学习微信群，学Solidity开发、区块链开发、Polkadot开发。要在GitHub提交作业，要打卡，做完题有USDT奖金可以领，还有T恤。我拿到了优秀学员。</p>
+<p>还有线下包吃包住的黑客松可以参加，能见到香港数码港的负责人，还有投资的老外。</p>
+<p>我把这个群分享给他。</p>
+<p>他立刻退群了，说有可能是资金盘诈骗，让我小心一点。还说群里的人都好狂热。</p>
+<p>他把这个判断截图给我看，是AI说的。他可能连GitHub账号都没有，毕竟他是土木工程专业的。AI说什么，他就信什么。但AI没有判断力，只有模式匹配。他描述这个群的方式，很可能用了”陌生人拉群、USDT、狂热”这些词，AI匹配到的模式就是诈骗。</p>
+<p>他问的方式决定了答案，然后他用这个答案验证了自己的恐惧。</p>
+<hr>
+<p>他退群那一刻，我们彻底分开了。</p>
+<p>我去了线下黑客松。去香港参加web3嘉年华。见了投资人。认识了Bitget的CMO。参加了路演。</p>
+<p>2026年6月，我进了香港的交易所。做SOC安全工程师，负责7x24小时监控告警。</p>
+<p>进去之后才发现，交易所根本没有审计岗。审计单发给外面的安全公司。</p>
+<p>我还听到，AI已经能辅助挖漏洞，很短时间内能挖到11个。这意味着这个方向的人力价值已经被压到地板上了。</p>
+<p>2026年下半年开始，香港政府、银行、各个公司频繁被攻击，要么勒索，要么数据泄露。AI降低了攻击门槛，但防守侧的人还不够。我面了五六个大厂，发现他们都在招SOC，尤其是能处理告警、写事件报告的L2。</p>
+<p>比特币从大约10万美元跌到4万美元出头，2026年大约跌掉一半。新项目的审计预算跟着缩。已经有公开审计记录的人还接得到单。刚把教程敲完的人，等不到一个新开的位子。</p>
+<p>2027年，Solidity审计很难当饭碗。岗位本来就少，还要行情好、行业还在扩招，才养得起新人。否则就是资深友好，小白误入。</p>
+<hr>
+<p>web3交易所看起来就像一个普通的软件公司，很草台，很早期，很年轻，在香港是合法的。香港2023年左右才出台VASP牌照法律法规，持牌交易所都是新公司新团队，所以看起来草台。不是不行，是太早期。</p>
+<p>持牌交易所普遍亏钱。币安赚钱是真的，但币安不能代表web3，就像某个顶流明星不能代表整个演艺圈一样。</p>
+<p>外部对web3的印象大概是这样：要么以为都是孙宇晨，要么以为手敲Solidity就能转行。前者是以偏概全，后者是课程卖给他的幻觉。</p>
+<p>孙宇晨显眼，所以变成了web3的代名词。但他代表的是2017-2018年那一波，靠热点、靠营销、靠抄白皮书起来的人。历史专业，抄了ETH的白皮书，本人并没有什么太大的本事。真正在做事的人不是他这种，是在黑客松提交代码的开发者，是在数码港做项目的团队，是在嘉年华见到的投资人。这些人不上热搜，所以在外部视野里几乎不存在。</p>
+<hr>
+<p>我之所以没有费力去学漏洞挖掘，而是找个班上，是因为我学安全10年了，我知道就算挖到漏洞，也不能等于能顺利从公司拿到奖金。公司只会能少给少给，能不给就不给。</p>
+<p>工资至少是合同，是每个月准时到账的确定性。赏金计划不是合同，是单方面的承诺。</p>
+<hr>
+<p>他还在看B站课程。还在手敲代码。还在用2000元证明自己有成果。</p>
+<p>我不知道他现在在做什么，也不知道他有没有找到工作。</p>
+<p>人不懂的时候不知道自己不懂。区别在于，你有没有能力走出去验证。</p>
+<p>我的每一步都有外部验证：实习、GitHub提交、黑客松、交易所、HR对话。他的每一步都在封闭系统里循环：课程、微信、AI截图。</p>
+<p>他不是没有机会，他是主动拒绝了机会。他拒绝的理由是”AI说可能是资金盘诈骗”，但他没有能力判断：这个群的组织者是谁、其他参与者的背景是什么、GitHub提交作业意味着什么、为什么会有包吃包住的黑客松、香港数码港是什么机构。</p>
+<p>他没有这些基础认知，所以只能用恐惧做决策。</p>
+<hr>
+<p>2026年12月，我写下这篇复盘。</p>
+<p>从2025年11月到2026年6月，7个月。从不懂web3，到进交易所。不是因为我学得快，是因为我知道怎么验证。</p>
+<p>我也掉过坑，只是爬出来了。</p>
+<p>自己入行时的判断写在 <a href="/2025/12/06/22151.html">人不懂的时候不知道自己不懂</a>。</p>
+
+            </div>
+            <hr>
+            <div>
+              <div class="post-metas mb-3">
+                
+                
+                  <div class="post-meta">
+                    <i class="iconfont icon-tags"></i>
+                    
+                      <a class="hover-with-bg" href="/tags/%E5%8F%8D%E6%80%9D/">反思</a>
+                    
+                  </div>
+                
+              </div>
+              
+              
+                <div class="post-prevnext">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/2026/12/16/3821348457.html">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">草台班子里的安全主管</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/12/16/4062387753.html">
+                        <span class="hidden-mobile">2027年学习计划</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+
+            <div id="custom-recommendations" style="margin-top: 4rem; border-top: 1px dashed var(--sec-text-color); padding-top: 2rem; display: none;">
+              <div class="row">
+                <div class="col-md-6 mb-4">
+                  <h5 style="color: #00ffcc; font-weight: bold;"><i class="iconfont icon-link-fill"></i> 同题延伸</h5>
+                  <ul id="reco-similar" style="font-size: 0.9rem; list-style: none; padding-left: 0; margin-top: 1rem;"></ul>
+                </div>
+                <div class="col-md-6 mb-4">
+                  <h5 style="color: #ff9900; font-weight: bold;"><i class="iconfont icon-process"></i> 反直觉跳转</h5>
+                  <ul id="reco-divergent" style="font-size: 0.9rem; list-style: none; padding-left: 0; margin-top: 1rem;"></ul>
+                </div>
+              </div>
+            </div>
+
+          </article>
+        </div>
+      </div>
+    </div>
+    
+      <div class="d-none d-lg-block col-lg-2 toc-container" id="toc-ctn">
+        <div id="toc">
+  <p class="toc-header"><i class="iconfont icon-list"></i>&nbsp;目录</p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+      </div>
+    
+  </div>
+</div>
+
+
+
+<script>
+  (function() {
+    const currentTitle = "他问AI这是不是诈骗，我去了现场"; 
+    fetch('/recommendations.json')
+      .then(res => res.json())
+      .then(data => {
+        const recos = data[currentTitle];
+        if (recos && (recos.similar.length > 0 || recos.divergent.length > 0)) {
+          document.getElementById('custom-recommendations').style.display = 'block';
+          
+          const renderList = (id, list, hoverColor) => {
+            const el = document.getElementById(id);
+            list.forEach(item => {
+              const li = document.createElement('li');
+              li.style.marginBottom = '12px';
+              li.innerHTML = `<a href="${item.url}" style="color: var(--text-color); text-decoration: none; border-bottom: 1px solid transparent; transition: all 0.2s;">
+                 · ${item.title}
+              </a>`;
+              const a = li.querySelector('a');
+              a.onmouseover = () => { a.style.color = hoverColor; a.style.borderBottom = `1px solid ${hoverColor}`; };
+              a.onmouseout = () => { a.style.color = 'var(--text-color)'; a.style.borderBottom = '1px solid transparent'; };
+              el.appendChild(li);
+            });
+          };
+
+          renderList('reco-similar', recos.similar, '#00ffcc');
+          renderList('reco-divergent', recos.divergent, '#ff9900');
+        }
+      })
+      .catch(err => {
+        console.log('Recommendation system skipped or file not found.');
+      });
+  })();
+</script>
+            
+
+                
+                  <a id="scroll-top-button" href="#" role="button">
+                    <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+                  </a>
+                  
+
+                    
+                      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v"
+                 for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+                        
+
+                          
+      </main>
+
+      <footer class="text-center mt-5 py-3">
+  <div class="footer-content">
+     <a href="https://whale3070.github.io/" target="_blank" rel="nofollow noopener"><span>Whale3070</span></a> 
+  </div>
+  
+  <div class="statistics">
+    
+    
+
+    
+  </div>
+
+
+  
+
+  
+</footer>
+<link href="/pagefind/pagefind-ui.css" rel="stylesheet">
+  <script src="/pagefind/pagefind-ui.js"></script>
+  <style>
+    /* 搜索框配色适配 */
+    #search { margin-top: 2rem; }
+    [data-user-color-scheme='dark'] .pagefind-ui {
+      --pagefind-ui-primary: #eeeeee;
+      --pagefind-ui-text: #eeeeee;
+      --pagefind-ui-background: #151515;
+      --pagefind-ui-border: #333;
+    }
+  </style>
+  <!-- 引入自定义字体CSS，覆盖Base64内联字体 -->
+  <link rel="stylesheet" href="/css/custom-font.css" type="text/css">
+    </body>
+
+ </html>
