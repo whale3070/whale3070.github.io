@@ -1,0 +1,571 @@
+
+
+  <!DOCTYPE html>
+  <html lang="zh-CN" data-default-color-scheme=&#34;dark&#34; >
+  <style>
+    .text1
+    {
+    text-shadow: 0px 0px 2px #f2f3f2;
+    }
+    </style>
+
+  <script>
+    // 强制内网 IP 识别为安全上下文
+    if (window.location.hostname !== 'localhost' && window.location.protocol === 'http:') {
+        // 尝试手动映射 crypto 属性
+        if (!window.crypto.subtle && window.crypto.webkitSubtle) {
+            window.crypto.subtle = window.crypto.webkitSubtle;
+        }
+    }
+    
+    // 终极补丁：如果还是没有 subtle，则创建一个占位符避免报错
+    // 提示：这通常能解决加载报错，但如果插件强依赖原生加密，建议执行下面的“降级”预判
+    if (!window.isSecureContext) {
+        console.warn('当前环境非安全上下文，正在尝试兼容内网加密解密...');
+    }
+</script>
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/null">
+  <link rel="icon" type="image/png" href="/null">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="description" content="">
+  <meta name="author" content="John Doe">
+  <meta name="keywords" content="">
+  <title>歧视性制度如何吞噬自己 - whale3070&#39;s blog</title>
+
+  <link  rel="stylesheet" href="/css/bootstrap.min.css" />
+
+
+  <link  rel="stylesheet" href="/css/github-markdown.min.css" />
+  <link  rel="stylesheet" href="/lib/hint/hint.min.css" />
+
+  
+    
+    
+      
+      <link  rel="stylesheet" href="/js/styles/github-gist.min.css" />
+    
+  
+
+  
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_ba1fz6golrf.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_kmeydafke9r.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+<!-- 自定义样式保持在最底部 -->
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    var CONFIG = {"hostname":"whale3070.github.io","root":"/","version":"1.8.7","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":false},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"right","visible":"hover","icon":""},"progressbar":{"enable":false,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"copy_btn":true,"image_zoom":{"enable":false},"toc":{"enable":true,"headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":false,"onlypost":false},"web_analytics":{"enable":false,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null}}};
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<!-- SCRIPTS -->
+
+
+<script  src="/js/jquery.min.js" ></script>
+<script  src="/js/bootstrap.min.js" ></script>
+<script  src="/js/debouncer.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+<!-- Plugins -->
+
+
+
+
+  
+
+
+
+  <script  src="/js/tocbot.min.js" ></script>
+
+
+
+
+
+  <script  src="/js/anchor.min.js" ></script>
+
+
+
+  <script defer src="/js/clipboard.min.js" ></script>
+
+
+
+
+
+
+
+
+  <script  src="/js/local-search.js" ></script>
+  <script>
+    (function () {
+      var path = "/local-search.xml";
+      var inputArea = document.querySelector("#local-search-input");
+      inputArea.onclick = function () {
+        searchFunc(path, 'local-search-input', 'local-search-result');
+        this.onclick = null
+      }
+    })()
+  </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- 主题的启动项 保持在最底部 -->
+<script  src="/js/boot.js" ></script>
+
+
+<link rel="stylesheet" href="/pagefind/pagefind-ui.css">
+
+<div id="search" class="pagefind-search"></div>
+
+<script src="/pagefind/pagefind-ui.js"></script>
+<script>
+  window.addEventListener("DOMContentLoaded", () => {
+    if (!window.PagefindUI) {
+      console.error("PagefindUI not found. Check /pagefind/pagefind-ui.js");
+      return;
+    }
+    new PagefindUI({
+      element: "#search",
+      showSubResults: true
+    });
+  });
+</script>
+
+
+
+    <body>
+      <header style="height: 70vh;">
+        <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand"
+       href="/">&nbsp;<strong>InfoSec learning</strong>&nbsp;</a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                首页
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                归档
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                分类
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                关于
+              </a>
+            </li>
+          
+        
+		<li class="nav-item">
+          <a class="nav-link" href="/nav/">
+            <i class="iconfont icon-category-fill"></i>
+            <span>导航</span>
+          </a>
+        </li>
+		<li class="nav-item">
+          <a class="nav-link" href="/thought-map/">
+            <i class="iconfont icon-planet"></i>
+            <span>思想星系</span>
+          </a>
+        </li>
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" data-toggle="modal" data-target="#modalSearch">&nbsp;<i
+                class="iconfont icon-search"></i>&nbsp;</a>
+          </li>
+        
+        
+          
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+          <div class="banner" id="banner" false
+            style="background: url('/img/default.png') no-repeat center center;
+              background-size: cover;">
+              <div class="full-bg-img">
+                <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+                  <div class="page-header text-center fade-in-up">
+                    <span class="h2 text1" id="subtitle" title="歧视性制度如何吞噬自己">
+                      
+                        歧视性制度如何吞噬自己
+                      
+                    </span>
+        
+                    
+                      <div class="mt-3">
+  
+  
+    <span class="post-meta">
+      <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+      <time datetime="2026-12-18 17:31" pubdate>
+        2026年12月18日 下午
+      </time>
+    </span>
+  
+</div>
+
+<div class="mt-1">
+  
+    
+    <span class="post-meta mr-2">
+      <i class="iconfont icon-chart"></i>
+      2.5k 字
+    </span>
+  
+
+  
+    
+    <span class="post-meta mr-2">
+      <i class="iconfont icon-clock-fill"></i>
+      
+      
+      25
+       分钟
+    </span>
+  
+
+  
+  
+</div>
+
+                    
+                  </div>
+                    
+                  </div>
+                  
+                </div>
+              </div>
+          </div>
+      </header>
+
+      <main>
+        
+          
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="d-none d-lg-block col-lg-2"></div>
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div class="py-5" id="board">
+          <article class="post-content mx-auto" data-pagefind-body>
+            <h1 style="display: none">歧视性制度如何吞噬自己</h1>
+            
+            <div class="markdown-body">
+              <h1 id="歧视性制度如何吞噬自己"><a href="#歧视性制度如何吞噬自己" class="headerlink" title="歧视性制度如何吞噬自己"></a>歧视性制度如何吞噬自己</h1><p>今年二十多岁，刚落户上海，买了房。你觉得自己赢了。</p>
+<p>你有上海户口，比那些外地人优越。七年居转户，社保基数1.3倍，你熬过来了。那些没有户口的人，终究是过客。</p>
+<p>二十年后，你四十五岁。</p>
+<hr>
+<h2 id="一、小红楼里发生了什么"><a href="#一、小红楼里发生了什么" class="headerlink" title="一、小红楼里发生了什么"></a>一、小红楼里发生了什么</h2><p>上海小红楼，官员和国企的人嫖了被控制的女性。</p>
+<p>这不是偶发事件。这是权力运作方式的日常版本。同一套权力，在2022年决定了两千五百万人能不能出门、饭从哪条渠道来、医院收不收新冠以外的病人。</p>
+<p>封城三个月。老人因为进不了医院而死，不是死于新冠，是死于心脏病、透析、癌症——死于一道禁止通行的命令。宠物被扑杀。食物靠团购，渠道由上面决定。生病了，你要先证明自己不是新冠患者，才能被允许就医。</p>
+<p>出门、吃饭、看病，不再是自己的事。</p>
+<p>这是界限。不是政府管不管疫情的问题，而是一个人最基本的生活决定权，被完全剥夺了。</p>
+<p>2025年，新的应届生依然来上海找工作。不是因为他们忘了2022年，而是因为工作机会还在上海，不在老家。他们来，是因为暂时没有别的选择。这两件事可以同时为真：这座城市伤害过你，但你暂时还需要它。</p>
+<hr>
+<h2 id="二、东德修了一堵墙"><a href="#二、东德修了一堵墙" class="headerlink" title="二、东德修了一堵墙"></a>二、东德修了一堵墙</h2><p>1949年到1961年，大约三百万人从东德逃往西德。每个月两三万人，工程师、医生、教师、年轻人。走的都是有选择的人，留下的是走不掉的人。</p>
+<p>东德政府的解法是：1961年8月13日，修建柏林墙。</p>
+<p>墙修好了，人留住了。但问题没解决。最有能力的人要么已经走了，要么在体制内消极怠工。工厂缺技术工人，医院缺医生，经济效率持续下滑。1989年墙倒时，东德的基础设施和技术水平落后西德将近二十年。</p>
+<p>东德以为它在保护社会主义的纯洁性。实际上它在切断自己的未来。</p>
+<p>被保护的人以为自己在防御，最后发现留下的只是”没有选择的人”，而不是”最好的人”。</p>
+<p>上海没有修一堵物理意义上的墙。它修了户籍制度。</p>
+<hr>
+<h2 id="三、户籍制度的真实功能"><a href="#三、户籍制度的真实功能" class="headerlink" title="三、户籍制度的真实功能"></a>三、户籍制度的真实功能</h2><p>上海户籍制度的设计逻辑很清晰：让外来者在年轻时贡献劳动力和税收，老了以后离开，不要留在上海消耗公共资源。</p>
+<p>这是一个财政净提取机制。外来者按7546元的社保下限缴费，这笔钱当期用于支付上海户籍退休人员的养老金。等他们缴满十五年，养老金转移回原籍，按当地社会平均工资计算，替代率骤降。</p>
+<p>非户籍子女基本不能在上海参加高考。购房需要五年社保记录。居转户要求社保缴纳基数达到社会平均工资的1.3倍。每一道门槛都在筛选：你可以来干活，但你不能留下来。</p>
+<p>这个制度的前提是：永远有人想来上海。</p>
+<p>这个前提正在消解。</p>
+<hr>
+<h2 id="四、792万"><a href="#四、792万" class="headerlink" title="四、792万"></a>四、792万</h2><p>2024年，全国出生人口954万。这个数字还在下降，你可以把它粗略地理解为每年约800万。</p>
+<p>上海2025年的常住人口里，974.5万没有上海户口。这批人是上海现在的年轻劳动力基座，是租赁市场的主要需求方，是消费的增量来源。</p>
+<p>二十年后，这974.5万需要新的一批人来替换。但全国出生人口只有这么多，北京在抢，深圳在抢，广州在抢，还有留在原籍的、出国的。上海能分到多少？</p>
+<p>不是均分的问题。年轻人的流动是赢家通吃的：哪个城市对外来者友好、机会多、成本相对合理，年轻人就往哪里去。最后一个城市拿走大部分，其他城市分到剩下的。</p>
+<p>深圳从一开始就没有”本地人”这个概念，因为它本来就是移民城市。它不需要放开户籍，因为它从来没有用户籍歧视人。</p>
+<p>上海的974.5万，可能是它外来年轻人口的历史峰值。</p>
+<hr>
+<h2 id="五、农村的光棍村，和上海的逻辑一样"><a href="#五、农村的光棍村，和上海的逻辑一样" class="headerlink" title="五、农村的光棍村，和上海的逻辑一样"></a>五、农村的光棍村，和上海的逻辑一样</h2><p>农村歧视女性，不让女性继承宅基地和土地。</p>
+<p>女性离开了。</p>
+<p>离开之后，男性光棍没有后代，村子老龄化，废弃。想要娶妻生子的男人，也被迫离开。歧视的受害者用脚投票，受益者反而被困在原地，因为他们的全部优越感建立在那块地上，离开就什么都没了。</p>
+<p>最后留下来的是最无法离开的人，不是最强的人。</p>
+<p>上海的逻辑完全一样。外来者交高额社保，承受歧视，这笔账算清楚之后，理性的选择是去一个更公平的城市。被歧视的人用脚投票，以为自己受保护的人被困在原地。</p>
+<hr>
+<h2 id="六、房子卖给谁"><a href="#六、房子卖给谁" class="headerlink" title="六、房子卖给谁"></a>六、房子卖给谁</h2><p>2021年高点到2026年初，上海房价大约跌了三分之一。</p>
+<p>这只是开始。真正的人口冲击，是792万出生人口这一代进入劳动市场，要到2040年代才完全显现。</p>
+<p>租赁市场的需求侧是974.5万无户籍常住人口，他们大部分是租房的。如果这个数字二十年后掉到100万，租金收益率会断崖式下跌。</p>
+<p>交易市场的增量需求是年轻人。没有年轻人，房子只能卖给本地老年人，但他们已经有房，而且在缩减居住面积。房子作为投资品的逻辑，建立在”永远有年轻人接盘”的假设上。这个假设正在破产。</p>
+<hr>
+<h2 id="七、谁是真正的输家"><a href="#七、谁是真正的输家" class="headerlink" title="七、谁是真正的输家"></a>七、谁是真正的输家</h2><p>这个问题值得细分。</p>
+<p>**老年人（现在六七十岁）**是真正的赢家。他们享受了户籍制度最值钱的几十年，养老金锁定，医保享受，房子自住。户籍贬值的时候，他们已经不在乎了。</p>
+<p>**青少年（现在二十岁以下）**是最灵活的。二十年后他们三四十岁，职业正值黄金期，完全有时间和能力选择：去深圳、去新加坡、去任何地方。没有沉没成本，没有房贷，语言学习能力还强。</p>
+<p>**中年人（现在三十到四十五岁）**是损失最惨、选择最少的一批。他们看得到二十年后的问题，但跑不掉。房子买了，贷款背着。孩子在上海上学，户口学籍都在这里。父母在上海，需要照顾。职业路径已定型，换城市意味着收入和职业网络清零。</p>
+<p>然后还有一批人，是这篇文章真正想说的：<strong>今年二十五岁，刚落户上海，以为自己是制度的受益者。</strong></p>
+<p>他们为户口付出了巨大代价——七年等待，1.3倍社保基数，高价买房。他们以为自己赢了外地人，以为自己在城墙内。</p>
+<p>二十年后，户籍制度彻底放开了，不是因为上海想通了，而是因为没人想要这个户口了。户口值钱的时候，上海不会放开；户口不值钱了，上海才放开。这是一个死循环，放开的时机永远是太晚了。</p>
+<p>这时他们发现：户口不再稀缺，当年付出的代价打了水漂。房子跌了一半，可能还在还贷款。城市在衰退，公共服务质量下降，因为年轻人少了，税基萎缩了。他们四十五岁，动弹不得。</p>
+<p>那些当年没落户、去了深圳的同龄人，可能过得比他们好：没背上海的高房贷，在更开放的城市建立了职业网络，资产没有被套牢，始终有选择权。</p>
+<p>户籍制度保护了他们二十五岁时相对于外地人的优越感，毁掉了他们四十五岁时需要的城市活力。</p>
+<p>他们以为自己在城墙内。实际上他们在笼子里。</p>
+<hr>
+<h2 id="八、信任断了"><a href="#八、信任断了" class="headerlink" title="八、信任断了"></a>八、信任断了</h2><p>2022年二十岁的人，2042年四十岁。</p>
+<p>这二十年里，他们每一次选择——换工作、租房、创业、在哪个城市买房——都会记得2022年的三个月。他们不会说”因为封城所以我不去上海”，他们会说”深圳机会更好”，”杭州生活成本低”，”我想离家近一点”。</p>
+<p>但本质是：信任断了。</p>
+<p>2025年应届生还在来，是因为工作机会还在。2035年来的人少了，是因为有了别的选择。工作机会的流失是渐进的：某家公司把研发中心搬到杭州，某个创业者选择在深圳注册，某个金融机构把后台搬到成都。每一个决策单独看都不起眼，累积起来，十年后上海的工作机会可能只有现在的一半。</p>
+<p>封城和户籍制度是同一套逻辑：上层以为自己在管理，实际上在驱逐。驱逐的效果，要十年、二十年后才完全显现。</p>
+<hr>
+<h2 id="尾声"><a href="#尾声" class="headerlink" title="尾声"></a>尾声</h2><p>东德修了一堵墙，以为能留住人。</p>
+<p>墙倒了之后，东德花了三十年重建，代价是整整一代人的流失。</p>
+<p>上海没有物理意义上的墙。但它用户籍制度、用封城、用歧视，建了一堵看不见的墙。</p>
+<p>被这堵墙挡在外面的人，早就用脚投票了。</p>
+<p>被这堵墙关在里面的人，以为自己在受保护。</p>
+<p>最后，里面和外面的人都会发现：这堵墙保护的，从来不是他们。</p>
+
+            </div>
+            <hr>
+            <div>
+              <div class="post-metas mb-3">
+                
+                
+                  <div class="post-meta">
+                    <i class="iconfont icon-tags"></i>
+                    
+                      <a class="hover-with-bg" href="/tags/View/">View</a>
+                    
+                  </div>
+                
+              </div>
+              
+              
+                <div class="post-prevnext">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/12/18/2903402605.html">
+                        <span class="hidden-mobile">whale3070的未来预言</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+
+            <div id="custom-recommendations" style="margin-top: 4rem; border-top: 1px dashed var(--sec-text-color); padding-top: 2rem; display: none;">
+              <div class="row">
+                <div class="col-md-6 mb-4">
+                  <h5 style="color: #00ffcc; font-weight: bold;"><i class="iconfont icon-link-fill"></i> 同题延伸</h5>
+                  <ul id="reco-similar" style="font-size: 0.9rem; list-style: none; padding-left: 0; margin-top: 1rem;"></ul>
+                </div>
+                <div class="col-md-6 mb-4">
+                  <h5 style="color: #ff9900; font-weight: bold;"><i class="iconfont icon-process"></i> 反直觉跳转</h5>
+                  <ul id="reco-divergent" style="font-size: 0.9rem; list-style: none; padding-left: 0; margin-top: 1rem;"></ul>
+                </div>
+              </div>
+            </div>
+
+          </article>
+        </div>
+      </div>
+    </div>
+    
+      <div class="d-none d-lg-block col-lg-2 toc-container" id="toc-ctn">
+        <div id="toc">
+  <p class="toc-header"><i class="iconfont icon-list"></i>&nbsp;目录</p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+      </div>
+    
+  </div>
+</div>
+
+
+
+<script>
+  (function() {
+    const currentTitle = "歧视性制度如何吞噬自己"; 
+    fetch('/recommendations.json')
+      .then(res => res.json())
+      .then(data => {
+        const recos = data[currentTitle];
+        if (recos && (recos.similar.length > 0 || recos.divergent.length > 0)) {
+          document.getElementById('custom-recommendations').style.display = 'block';
+          
+          const renderList = (id, list, hoverColor) => {
+            const el = document.getElementById(id);
+            list.forEach(item => {
+              const li = document.createElement('li');
+              li.style.marginBottom = '12px';
+              li.innerHTML = `<a href="${item.url}" style="color: var(--text-color); text-decoration: none; border-bottom: 1px solid transparent; transition: all 0.2s;">
+                 · ${item.title}
+              </a>`;
+              const a = li.querySelector('a');
+              a.onmouseover = () => { a.style.color = hoverColor; a.style.borderBottom = `1px solid ${hoverColor}`; };
+              a.onmouseout = () => { a.style.color = 'var(--text-color)'; a.style.borderBottom = '1px solid transparent'; };
+              el.appendChild(li);
+            });
+          };
+
+          renderList('reco-similar', recos.similar, '#00ffcc');
+          renderList('reco-divergent', recos.divergent, '#ff9900');
+        }
+      })
+      .catch(err => {
+        console.log('Recommendation system skipped or file not found.');
+      });
+  })();
+</script>
+            
+
+                
+                  <a id="scroll-top-button" href="#" role="button">
+                    <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+                  </a>
+                  
+
+                    
+                      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v"
+                 for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+                        
+
+                          
+      </main>
+
+      <footer class="text-center mt-5 py-3">
+  <div class="footer-content">
+     <a href="https://whale3070.github.io/" target="_blank" rel="nofollow noopener"><span>Whale3070</span></a> 
+  </div>
+  
+  <div class="statistics">
+    
+    
+
+    
+  </div>
+
+
+  
+
+  
+</footer>
+<link href="/pagefind/pagefind-ui.css" rel="stylesheet">
+  <script src="/pagefind/pagefind-ui.js"></script>
+  <style>
+    /* 搜索框配色适配 */
+    #search { margin-top: 2rem; }
+    [data-user-color-scheme='dark'] .pagefind-ui {
+      --pagefind-ui-primary: #eeeeee;
+      --pagefind-ui-text: #eeeeee;
+      --pagefind-ui-background: #151515;
+      --pagefind-ui-border: #333;
+    }
+  </style>
+  <!-- 引入自定义字体CSS，覆盖Base64内联字体 -->
+  <link rel="stylesheet" href="/css/custom-font.css" type="text/css">
+    </body>
+
+ </html>
