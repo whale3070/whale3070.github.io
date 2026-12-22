@@ -1,0 +1,628 @@
+
+
+  <!DOCTYPE html>
+  <html lang="zh-CN" data-default-color-scheme=&#34;dark&#34; >
+  <style>
+    .text1
+    {
+    text-shadow: 0px 0px 2px #f2f3f2;
+    }
+    </style>
+
+  <script>
+    // 强制内网 IP 识别为安全上下文
+    if (window.location.hostname !== 'localhost' && window.location.protocol === 'http:') {
+        // 尝试手动映射 crypto 属性
+        if (!window.crypto.subtle && window.crypto.webkitSubtle) {
+            window.crypto.subtle = window.crypto.webkitSubtle;
+        }
+    }
+    
+    // 终极补丁：如果还是没有 subtle，则创建一个占位符避免报错
+    // 提示：这通常能解决加载报错，但如果插件强依赖原生加密，建议执行下面的“降级”预判
+    if (!window.isSecureContext) {
+        console.warn('当前环境非安全上下文，正在尝试兼容内网加密解密...');
+    }
+</script>
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/null">
+  <link rel="icon" type="image/png" href="/null">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="description" content="">
+  <meta name="author" content="John Doe">
+  <meta name="keywords" content="">
+  <title>黑客是如何“干掉”一家公司的？盘点因安全事故倒闭的真实企业 - whale3070&#39;s blog</title>
+
+  <link  rel="stylesheet" href="/css/bootstrap.min.css" />
+
+
+  <link  rel="stylesheet" href="/css/github-markdown.min.css" />
+  <link  rel="stylesheet" href="/lib/hint/hint.min.css" />
+
+  
+    
+    
+      
+      <link  rel="stylesheet" href="/js/styles/github-gist.min.css" />
+    
+  
+
+  
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_ba1fz6golrf.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_kmeydafke9r.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+<!-- 自定义样式保持在最底部 -->
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    var CONFIG = {"hostname":"whale3070.github.io","root":"/","version":"1.8.7","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":false},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"right","visible":"hover","icon":""},"progressbar":{"enable":false,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"copy_btn":true,"image_zoom":{"enable":false},"toc":{"enable":true,"headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":false,"onlypost":false},"web_analytics":{"enable":false,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null}}};
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<!-- SCRIPTS -->
+
+
+<script  src="/js/jquery.min.js" ></script>
+<script  src="/js/bootstrap.min.js" ></script>
+<script  src="/js/debouncer.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+<!-- Plugins -->
+
+
+
+
+  
+
+
+
+  <script  src="/js/tocbot.min.js" ></script>
+
+
+
+
+
+  <script  src="/js/anchor.min.js" ></script>
+
+
+
+  <script defer src="/js/clipboard.min.js" ></script>
+
+
+
+
+
+
+
+
+  <script  src="/js/local-search.js" ></script>
+  <script>
+    (function () {
+      var path = "/local-search.xml";
+      var inputArea = document.querySelector("#local-search-input");
+      inputArea.onclick = function () {
+        searchFunc(path, 'local-search-input', 'local-search-result');
+        this.onclick = null
+      }
+    })()
+  </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- 主题的启动项 保持在最底部 -->
+<script  src="/js/boot.js" ></script>
+
+
+<link rel="stylesheet" href="/pagefind/pagefind-ui.css">
+
+<div id="search" class="pagefind-search"></div>
+
+<script src="/pagefind/pagefind-ui.js"></script>
+<script>
+  window.addEventListener("DOMContentLoaded", () => {
+    if (!window.PagefindUI) {
+      console.error("PagefindUI not found. Check /pagefind/pagefind-ui.js");
+      return;
+    }
+    new PagefindUI({
+      element: "#search",
+      showSubResults: true
+    });
+  });
+</script>
+
+
+
+    <body>
+      <header style="height: 70vh;">
+        <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand"
+       href="/">&nbsp;<strong>InfoSec learning</strong>&nbsp;</a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                首页
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                归档
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                分类
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                关于
+              </a>
+            </li>
+          
+        
+		<li class="nav-item">
+          <a class="nav-link" href="/nav/">
+            <i class="iconfont icon-category-fill"></i>
+            <span>导航</span>
+          </a>
+        </li>
+		<li class="nav-item">
+          <a class="nav-link" href="/thought-map/">
+            <i class="iconfont icon-planet"></i>
+            <span>思想星系</span>
+          </a>
+        </li>
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" data-toggle="modal" data-target="#modalSearch">&nbsp;<i
+                class="iconfont icon-search"></i>&nbsp;</a>
+          </li>
+        
+        
+          
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+          <div class="banner" id="banner" false
+            style="background: url('/img/default.png') no-repeat center center;
+              background-size: cover;">
+              <div class="full-bg-img">
+                <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+                  <div class="page-header text-center fade-in-up">
+                    <span class="h2 text1" id="subtitle" title="黑客是如何“干掉”一家公司的？盘点因安全事故倒闭的真实企业">
+                      
+                        黑客是如何“干掉”一家公司的？盘点因安全事故倒闭的真实企业
+                      
+                    </span>
+        
+                    
+                      <div class="mt-3">
+  
+  
+    <span class="post-meta">
+      <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+      <time datetime="2026-12-19 13:32" pubdate>
+        2026年12月19日 下午
+      </time>
+    </span>
+  
+</div>
+
+<div class="mt-1">
+  
+    
+    <span class="post-meta mr-2">
+      <i class="iconfont icon-chart"></i>
+      1.6k 字
+    </span>
+  
+
+  
+    
+    <span class="post-meta mr-2">
+      <i class="iconfont icon-clock-fill"></i>
+      
+      
+      18
+       分钟
+    </span>
+  
+
+  
+  
+</div>
+
+                    
+                  </div>
+                    
+                  </div>
+                  
+                </div>
+              </div>
+          </div>
+      </header>
+
+      <main>
+        
+          
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="d-none d-lg-block col-lg-2"></div>
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div class="py-5" id="board">
+          <article class="post-content mx-auto" data-pagefind-body>
+            <h1 style="display: none">黑客是如何“干掉”一家公司的？盘点因安全事故倒闭的真实企业</h1>
+            
+            <div class="markdown-body">
+              <p>安全事故能让一家公司停业、破产，或者被监管重罚。下面只收公开报道和监管文件里能对上的案例。有几家在出事之前已经经营困难，事故是压垮它们的那一下，文中单独写明。</p>
+<h2 id="一、事故之后停业、破产或清算"><a href="#一、事故之后停业、破产或清算" class="headerlink" title="一、事故之后停业、破产或清算"></a>一、事故之后停业、破产或清算</h2><table>
+<thead>
+<tr>
+<th>企业</th>
+<th>地区与行业</th>
+<th>事故</th>
+<th>结局</th>
+<th>经过</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>KNP Logistics Group（旗下 Knights of Old）</td>
+<td>英国，物流</td>
+<td>2023 年 6 月</td>
+<td>2023 年 9 月 25 日进入破产管理</td>
+<td>Akira 勒索软件。前董事说入口是员工的弱密码。服务器、备份和灾备被毁掉。管理人说约 730 人被裁，Nelson Distribution 售出后约 170 个岗位留下。管理人同时提到当时市场困难，事故后公司拿不到追加投资。</td>
+</tr>
+<tr>
+<td>Youbit（前身 Yapizon）</td>
+<td>韩国，加密货币交易所</td>
+<td>2017 年 4 月、2017 年 12 月</td>
+<td>2017 年 12 月 19 日申请破产并停止交易</td>
+<td>4 月被盗约 4000 枚比特币，韩国互联网振兴院把那次攻击指向朝鲜。12 月第二次被盗，公司称损失占总资产 17%。用户当时只能提取 75%。</td>
+</tr>
+<tr>
+<td>Code Spaces</td>
+<td>美国，代码托管</td>
+<td>2014 年 6 月 17 日</td>
+<td>2014 年 6 月 18 日宣布停止经营</td>
+<td>先遭拒绝服务攻击，随后 AWS 控制台被登录。公司改密码时，对方已留了备用登录，约 12 小时内删掉快照、S3 存储桶、镜像和多台实例。备份一并被删。</td>
+</tr>
+<tr>
+<td>AMCA（American Medical Collection Agency）</td>
+<td>美国，医疗账单催收</td>
+<td>2018 年 8 月 1 日至 2019 年 3 月 30 日</td>
+<td>2019 年 6 月 17 日申请第 11 章破产保护</td>
+<td>母公司 Retrieval-Masters Creditors Bureau。泄露涉及约 2000 万人。Quest、LabCorp、Conduent、CareCentrix 这四家最大客户停止或大幅减少合作。公司在破产文件里写，邮寄通知花费超过 380 万美元。</td>
+</tr>
+<tr>
+<td>National Public Data</td>
+<td>美国，个人背景调查数据</td>
+<td>2023 年 12 月被入侵，2024 年公开</td>
+<td>2024 年 10 月 2 日申请第 11 章；10 月 31 日被法院驳回</td>
+<td>母公司 Jerico Pictures。公司向监管通报约 130 万人的信息外泄。网上流传的数据库被研究者估计含约 8.99 亿个不重复的社会安全号，公司没有确认这个数字。破产文件写明资产约 2.5 万到 7.5 万美元，保险拒赔。</td>
+</tr>
+<tr>
+<td>Stoli Group USA、Kentucky Owl</td>
+<td>美国，酒类分销</td>
+<td>2024 年 8 月</td>
+<td>2024 年 11 月 27 日申请第 11 章</td>
+<td>勒索软件让集团的 ERP 停摆，记账改回手工，无法按贷款要求向银行提交报表。破产文件把这次攻击列为原因之一，同时还写了俄乌战争后的品牌调整、需求下降、通胀和与贷款人的纠纷。两家公司当时负债约 8400 万美元。卢森堡的母公司没有申请破产。</td>
+</tr>
+<tr>
+<td>Mt. Gox</td>
+<td>日本，比特币交易所</td>
+<td>2011 年至 2014 年陆续被盗</td>
+<td>2014 年 2 月 28 日申请破产保护；4 月 24 日进入破产程序</td>
+<td>公司当时称约 85 万枚比特币失踪，其中约 75 万枚属于客户。后来找回约 20.2 万枚。</td>
+</tr>
+<tr>
+<td>Cryptopia</td>
+<td>新西兰，加密货币交易所</td>
+<td>2019 年 1 月</td>
+<td>2019 年 5 月股东委任清算人</td>
+<td>热钱包被盗后交易停摆。清算人后来重建账本，并向登记的账户持有人分配资产。</td>
+</tr>
+<tr>
+<td>DigiNotar</td>
+<td>荷兰，数字证书机构</td>
+<td>2011 年 6 月被入侵，7 月发现</td>
+<td>2011 年 9 月 19 日申请破产</td>
+<td>攻击者签发了 500 多张伪造证书，涉及 Google 等域名。浏览器厂商停止信任其证书，荷兰政府停止使用。母公司 Vasco 随后将其破产。</td>
+</tr>
+<tr>
+<td>CloudNordic、AzeroCloud</td>
+<td>丹麦，云主机</td>
+<td>2023 年 8 月 18 日</td>
+<td>托管业务停摆；后续报道称 AzeroCloud 于 2024 年 3 月宣布破产</td>
+<td>两家同属 Certiqa。勒索软件加密了服务器磁盘，以及主备份和二级备份。公司称多数客户在这两家的数据无法恢复，并拒绝支付赎金。</td>
+</tr>
+<tr>
+<td>Lincoln College</td>
+<td>美国伊利诺伊，高校</td>
+<td>2021 年 12 月 19 日</td>
+<td>2022 年 5 月 13 日关闭</td>
+<td>勒索软件让招生、财务和筹款系统停了约三个月。校长说赎金低于 10 万美元。学校关闭声明把疫情和这次攻击并列。系统恢复后，2022 年秋季入学人数不够支撑办学。</td>
+</tr>
+</tbody></table>
+<h2 id="二、香港：清盘、重罚，以及差点倒下的交易所"><a href="#二、香港：清盘、重罚，以及差点倒下的交易所" class="headerlink" title="二、香港：清盘、重罚，以及差点倒下的交易所"></a>二、香港：清盘、重罚，以及差点倒下的交易所</h2><table>
+<thead>
+<tr>
+<th>企业</th>
+<th>事故</th>
+<th>结局</th>
+<th>经过</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Gatecoin Limited</td>
+<td>2016 年 5 月</td>
+<td>2019 年 3 月 13 日香港法院颁令清盘</td>
+<td>热钱包被盗 250 枚比特币和 18.5 万枚以太币，当时约值 200 万美元，约占其加密资产的 15%。公司在 2019 年的声明里，把停业原因写成支付服务商扣住资金、银行渠道出问题。被盗是更早的重创，清盘声明没有把 2019 年的停业单独写成那次被盗的直接结果。</td>
+</tr>
+<tr>
+<td>六福证券（香港）有限公司</td>
+<td>2022 年 9 月 19 日</td>
+<td>2026 年 7 月 28 日，证监会公开谴责并罚款 210 万港元</td>
+<td>黑客利用远程访问进入服务器并部署勒索软件。文件服务器、域控、邮件、交易和会计系统受影响，到 2022 年 10 月 7 日才完全恢复，约三周。证监会列出的缺失包括：部分设备没有防火墙、没有 SIEM 监控，系统过时，密码存在未加密文件里，远程访问缺少双因素认证，备份硬盘没有一直断开，2018 年之后没有再做安全培训。证监会同时写明，没有证据显示客户资产被挪用或客户遭受损失。</td>
+</tr>
+<tr>
+<td>Bitfinex</td>
+<td>2016 年 8 月 2 日</td>
+<td>交易所继续经营</td>
+<td>被盗 119,756 枚比特币，当时约 7000 万美元。平台对所有账户扣减 36.067%，并发放 BFX 代币记录损失。到 2017 年 4 月 3 日，BFX 全部赎回。路透当时称其为香港的交易所。</td>
+</tr>
+</tbody></table>
+<h2 id="三、去哪里核对"><a href="#三、去哪里核对" class="headerlink" title="三、去哪里核对"></a>三、去哪里核对</h2><ul>
+<li>香港证监会执法消息：<a target="_blank" rel="noopener" href="https://apps.sfc.hk/edistributionWeb/gateway/EN/news-and-announcements/news/enforcement-news/doc?refNo=26PR118">六福证券处分通报</a>，编号 26PR118。</li>
+<li>香港法院：在司法机构的法律参考资料系统或 HKLII 检索 Re Gatecoin Ltd。清盘令日期是 2019 年 3 月 13 日。</li>
+<li>美国破产：用企业名称加 Chapter 11，查 PACER 或法院公开的申请书。AMCA 的案号是 19-23185，National Public Data 的案号是 24-20281，Stoli 的案号是 24-80146。</li>
+<li>KNP 的破产管理说明见 <a target="_blank" rel="noopener" href="https://www.bbc.co.uk/news/uk-england-northamptonshire-66927965">BBC 2023 年 9 月 26 日报道</a>。</li>
+</ul>
+
+            </div>
+            <hr>
+            <div>
+              <div class="post-metas mb-3">
+                
+                
+                  <div class="post-meta">
+                    <i class="iconfont icon-tags"></i>
+                    
+                      <a class="hover-with-bg" href="/tags/History/">History</a>
+                    
+                  </div>
+                
+              </div>
+              
+              
+                <div class="post-prevnext">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/12/18/2778123371.html">
+                        <span class="hidden-mobile">歧视性制度如何吞噬自己</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+
+            <div id="custom-recommendations" style="margin-top: 4rem; border-top: 1px dashed var(--sec-text-color); padding-top: 2rem; display: none;">
+              <div class="row">
+                <div class="col-md-6 mb-4">
+                  <h5 style="color: #00ffcc; font-weight: bold;"><i class="iconfont icon-link-fill"></i> 同题延伸</h5>
+                  <ul id="reco-similar" style="font-size: 0.9rem; list-style: none; padding-left: 0; margin-top: 1rem;"></ul>
+                </div>
+                <div class="col-md-6 mb-4">
+                  <h5 style="color: #ff9900; font-weight: bold;"><i class="iconfont icon-process"></i> 反直觉跳转</h5>
+                  <ul id="reco-divergent" style="font-size: 0.9rem; list-style: none; padding-left: 0; margin-top: 1rem;"></ul>
+                </div>
+              </div>
+            </div>
+
+          </article>
+        </div>
+      </div>
+    </div>
+    
+      <div class="d-none d-lg-block col-lg-2 toc-container" id="toc-ctn">
+        <div id="toc">
+  <p class="toc-header"><i class="iconfont icon-list"></i>&nbsp;目录</p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+      </div>
+    
+  </div>
+</div>
+
+
+
+<script>
+  (function() {
+    const currentTitle = "黑客是如何“干掉”一家公司的？盘点因安全事故倒闭的真实企业"; 
+    fetch('/recommendations.json')
+      .then(res => res.json())
+      .then(data => {
+        const recos = data[currentTitle];
+        if (recos && (recos.similar.length > 0 || recos.divergent.length > 0)) {
+          document.getElementById('custom-recommendations').style.display = 'block';
+          
+          const renderList = (id, list, hoverColor) => {
+            const el = document.getElementById(id);
+            list.forEach(item => {
+              const li = document.createElement('li');
+              li.style.marginBottom = '12px';
+              li.innerHTML = `<a href="${item.url}" style="color: var(--text-color); text-decoration: none; border-bottom: 1px solid transparent; transition: all 0.2s;">
+                 · ${item.title}
+              </a>`;
+              const a = li.querySelector('a');
+              a.onmouseover = () => { a.style.color = hoverColor; a.style.borderBottom = `1px solid ${hoverColor}`; };
+              a.onmouseout = () => { a.style.color = 'var(--text-color)'; a.style.borderBottom = '1px solid transparent'; };
+              el.appendChild(li);
+            });
+          };
+
+          renderList('reco-similar', recos.similar, '#00ffcc');
+          renderList('reco-divergent', recos.divergent, '#ff9900');
+        }
+      })
+      .catch(err => {
+        console.log('Recommendation system skipped or file not found.');
+      });
+  })();
+</script>
+            
+
+                
+                  <a id="scroll-top-button" href="#" role="button">
+                    <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+                  </a>
+                  
+
+                    
+                      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v"
+                 for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+                        
+
+                          
+      </main>
+
+      <footer class="text-center mt-5 py-3">
+  <div class="footer-content">
+     <a href="https://whale3070.github.io/" target="_blank" rel="nofollow noopener"><span>Whale3070</span></a> 
+  </div>
+  
+  <div class="statistics">
+    
+    
+
+    
+  </div>
+
+
+  
+
+  
+</footer>
+<link href="/pagefind/pagefind-ui.css" rel="stylesheet">
+  <script src="/pagefind/pagefind-ui.js"></script>
+  <style>
+    /* 搜索框配色适配 */
+    #search { margin-top: 2rem; }
+    [data-user-color-scheme='dark'] .pagefind-ui {
+      --pagefind-ui-primary: #eeeeee;
+      --pagefind-ui-text: #eeeeee;
+      --pagefind-ui-background: #151515;
+      --pagefind-ui-border: #333;
+    }
+  </style>
+  <!-- 引入自定义字体CSS，覆盖Base64内联字体 -->
+  <link rel="stylesheet" href="/css/custom-font.css" type="text/css">
+    </body>
+
+ </html>

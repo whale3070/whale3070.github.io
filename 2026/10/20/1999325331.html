@@ -288,7 +288,7 @@
     
     <span class="post-meta mr-2">
       <i class="iconfont icon-chart"></i>
-      438 字
+      6k 字
     </span>
   
 
@@ -298,7 +298,7 @@
       <i class="iconfont icon-clock-fill"></i>
       
       
-      4
+      64
        分钟
     </span>
   
@@ -343,6 +343,216 @@
 <li>他<strong>没有打穿银行核心交易系统</strong>，拿下的是贷款中介查询、员工移动办公、销售支持这类外围子系统，不是可以直接转钱的核心网银；</li>
 <li>溯源线索来自攻击者一台未设防的公网服务器里的 Claude 对话、简历草稿，攻击者在AI生成简历时填入了籍贯&#x2F;学校线索，这也是整件事最魔幻的地方，但<strong>简历内容本身也可能是故意放的假信息</strong>，不能直接当成实锤身份证据。</li>
 </ul>
+<h1 id="artex依靠什么发现漏洞？"><a href="#artex依靠什么发现漏洞？" class="headerlink" title="artex依靠什么发现漏洞？"></a>artex依靠什么发现漏洞？</h1><p>ehole靠的是指纹，msf考的是多人编写poc框架，xray靠的是多人提交web poc，那么artex是依靠什么能够找到漏洞</p>
+<p>ARTEX 找漏洞，靠的是 <strong>大模型现场推理 + 真实工具执行 + 双图记忆闭环</strong>。它没有 EHole 那种指纹库，也没有 MSF &#x2F; Xray 那种社区 PoC 库当主引擎。</p>
+<p>EHole、MSF、Xray 的共同点是：人事先把「什么特征对应什么漏洞 &#x2F; 什么 PoC」写进库，扫描器拿目标去匹配。ARTEX 的主路径不是匹配库，而是让 Agent 自己观察目标、提出下一步、动手验证，再把结果写回图谱。</p>
+<h2 id="它实际靠这四层"><a href="#它实际靠这四层" class="headerlink" title="它实际靠这四层"></a>它实际靠这四层</h2><p><strong>1. LLM 的判断力</strong></p>
+<p>规划者 <code>planner</code> 读当前态势，决定下一步探什么；执行者 <code>worker</code> 领到一条意图后，自己决定用什么命令、看什么响应、下一步怎么验证。漏洞知识主要来自模型本身，以及任务描述、已有事实、Skill 说明，不是来自内置 CVE&#x2F;PoC 签名库。</p>
+<p><strong>2. 真实工具，而不是规则命中</strong></p>
+<p>Worker 默认能用 Bash 等通用工具，在本机环境里跑命令、发 HTTP。HTTP 会走记录代理留痕。指纹识别、端口、接口收集都可以发生，但它们只是侦察结果，会被写成资产或事实。系统提示里写得很明确：只凭版本号、指纹对上 CVE、或“看起来可注入”，都不能记成已确认漏洞。</p>
+<p><strong>3. 双图把探索过程记住</strong></p>
+<ul>
+<li><strong>资产图</strong>记目标上有什么：域名、服务、端点、技术栈</li>
+<li><strong>探索图</strong>记这次任务推进到哪：目标、意图、事实、漏洞</li>
+</ul>
+<p>Worker 做完一条意图，就把新资产、事实写回去。图一变，planner 再被唤醒，根据新事实派下一条意图。所以它找洞靠的是连续观察和推进，不是一次扫完规则库。</p>
+<p><strong>4. 证据门槛</strong></p>
+<p>确认漏洞必须调用 <code>report_finding</code>，而且要求本次运行里真实触发过，并留下可复现证据：请求&#x2F;响应或命令输出。后面还有报告 Agent 写报告，复测 Agent 再验证。PoC 在 ARTEX 里是<strong>发现之后交出来的证据</strong>，不是扫描前预先装好的检测插件。</p>
+<h2 id="和你举的三类工具差在哪"><a href="#和你举的三类工具差在哪" class="headerlink" title="和你举的三类工具差在哪"></a>和你举的三类工具差在哪</h2><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>找洞的主要依据</th>
+<th>人预先准备什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>EHole</td>
+<td>指纹匹配</td>
+<td>指纹规则</td>
+</tr>
+<tr>
+<td>MSF</td>
+<td>模块化利用框架</td>
+<td>社区编写的 exploit &#x2F; payload</td>
+</tr>
+<tr>
+<td>Xray</td>
+<td>Web PoC 扫描</td>
+<td>社区提交的检测 PoC</td>
+</tr>
+<tr>
+<td>ARTEX</td>
+<td>LLM 规划 + 工具实测 + 图谱迭代</td>
+<td>模型、提示词、工具、可选 Skill</td>
+</tr>
+</tbody></table>
+<p>ARTEX 也可以接 Skill、MCP、自定义工具。当前自带的 <code>api-recon</code>、<code>playwright-cli</code> 主要是帮 Agent 收集接口、操作浏览器，本身不是漏洞签名库。你以后如果给它加 nuclei 这类工具，那是扩展能力，不是它现在的核心机制。</p>
+<p>一句话：EHole 靠“像不像已知指纹”，MSF &#x2F; Xray 靠“有没有现成 PoC 能打中”，ARTEX 靠“模型根据现场证据决定下一步，并用真实执行把嫌疑变成可复现结论”。它的上限取决于模型能力、工具是否可用、以及图谱有没有把中间事实记全；它也不会因为库里没有某条规则，就完全失去发现未知问题的机会。</p>
+<h1 id="Worker-默认能用-Bash-等通用工具，那woker能够使用msf或者cobaltstrike吗？"><a href="#Worker-默认能用-Bash-等通用工具，那woker能够使用msf或者cobaltstrike吗？" class="headerlink" title="Worker 默认能用 Bash 等通用工具，那woker能够使用msf或者cobaltstrike吗？"></a>Worker 默认能用 Bash 等通用工具，那woker能够使用msf或者cobaltstrike吗？</h1><p>能用，但两者情况不一样。Worker 没有单独的 “MSF 工具” 或 “Cobalt Strike 工具”，它是通过本机命令行去调用已经安装好的程序。</p>
+<h2 id="Worker-实际能碰到什么"><a href="#Worker-实际能碰到什么" class="headerlink" title="Worker 实际能碰到什么"></a>Worker 实际能碰到什么</h2><p>Worker 默认带 <code>Bash</code>，以及 <code>Read</code> &#x2F; <code>Write</code> &#x2F; <code>Edit</code> 等通用工具。当前这套 ARTEX 以用户 <code>kali</code> 运行，所以 Worker 能执行的，就是这个用户在本机 PATH 里能跑起来的命令。</p>
+<p>另外，planner &#x2F; worker &#x2F; mainagent &#x2F; auto 默认打开了 <strong>交互式 Shell</strong>。打开后会多出 <code>shell_open</code> &#x2F; <code>shell_send</code> &#x2F; <code>shell_read</code> &#x2F; <code>shell_close</code> &#x2F; <code>shell_list</code>。界面说明写得很直接：这组工具就是用来驱动 <code>msfconsole</code>、<code>ssh</code>、各类 REPL 这类需要持续输入的程序。普通 <code>Bash</code> 没有 stdin，直接开交互控制台会卡住。</p>
+<p>默认拦截规则没有点名禁止 Metasploit 或 Cobalt Strike。内置规则主要拦破坏性命令、部分危险 HTTP 操作；没命中规则时，再交给审查模型判断会不会造成难以恢复的破坏。</p>
+<h2 id="Metasploit：这台机器上可以"><a href="#Metasploit：这台机器上可以" class="headerlink" title="Metasploit：这台机器上可以"></a>Metasploit：这台机器上可以</h2><p>本机已经有：</p>
+<ul>
+<li><code>/usr/bin/msfconsole</code></li>
+<li><code>/usr/bin/msfvenom</code></li>
+<li><code>/usr/bin/msfdb</code></li>
+</ul>
+<p>所以从能力上说，Worker <strong>可以调用 MSF</strong>。一次性、非交互的命令可以走 <code>Bash</code>；要进 <code>msfconsole</code> 交互界面，应走 <code>shell_open</code> 这组工具。</p>
+<p>这不等于 ARTEX 内置了 MSF 模块库，也不等于它会像 Metasploit 那样按模块去匹配漏洞。MSF 只是 Worker 可能选用的外部程序。用不用、怎么用，取决于模型判断、当前意图，以及命令有没有被拦截规则挡住。</p>
+<h2 id="Cobalt-Strike：当前这台机器不行"><a href="#Cobalt-Strike：当前这台机器不行" class="headerlink" title="Cobalt Strike：当前这台机器不行"></a>Cobalt Strike：当前这台机器不行</h2><p>ARTEX 源码里没有 Cobalt Strike 集成，没有 teamserver &#x2F; beacon 专用工具。我在这台 Kali 上也没找到 <code>cobaltstrike</code>、<code>teamserver</code> 这类程序。</p>
+<p>如果以后本机装了它，并且提供了命令行入口，Worker 理论上仍可能通过 <code>Bash</code> 去启动那个本地程序，因为 ARTEX 没有做工具白名单。但那只是“能执行本机已有命令”，不是 ARTEX 原生支持 CS。CS 常见的图形界面、团队服务器工作流，也不是 Worker 现在这套工具面能直接操作的。</p>
+<h2 id="实际限制"><a href="#实际限制" class="headerlink" title="实际限制"></a>实际限制</h2><ul>
+<li>Worker 只能做当前领到的那一条意图，不会自己把整场测试改成“全面改用 MSF&#x2F;CS”。</li>
+<li>程序必须已经装在这台机器上，并且 <code>kali</code> 用户有权限执行。</li>
+<li>交互式程序要开着该 Agent 的「交互式 Shell」。</li>
+<li>命令仍会经过拦截和审批。</li>
+<li>项目 README 限定 ARTEX 只用于本地学习与技术验证，不能对线上系统做实际测试。</li>
+</ul>
+<p>结论：这台机器上的 Worker <strong>可以调用已安装的 Metasploit</strong>；<strong>当前不能使用 Cobalt Strike</strong>，因为本机没有它，ARTEX 也没有为它做专门集成。</p>
+<h1 id="那artex能发现0day漏洞吗，msf和xray都不能。"><a href="#那artex能发现0day漏洞吗，msf和xray都不能。" class="headerlink" title="那artex能发现0day漏洞吗，msf和xray都不能。"></a>那artex能发现0day漏洞吗，msf和xray都不能。</h1><p><strong>有机会发现，但不能保证。</strong> ARTEX 源码和 README 里也没有写它能挖 0day。它和 MSF、Xray 的差别，是发现机制不同，不是自带 0day 引擎。</p>
+<p>MSF、Xray 基本只能打中库里已有的模块或 PoC。目标上如果是一个从未公开、也没有对应检测规则的问题，它们通常报不出来。ARTEX 不靠这套库做主判断：planner 根据现场事实决定下一步，worker 用真实工具去观察和验证。只要某个异常能被请求、响应、报错、行为差异暴露出来，模型就有机会把它当成新问题继续追，而不必先在 CVE 或 PoC 库里见过它。</p>
+<p>这只说明 <strong>它具备发现未知问题的可能性</strong>，不等于稳定产出 0day。实际会卡在这些地方：</p>
+<ul>
+<li><strong>模型能力</strong>：它可能漏看，也可能把正常现象误判成漏洞。</li>
+<li><strong>必须实测确认</strong>：Worker 提示词要求，只有本次真实触发并拿到可复现证据，才能 <code>report_finding</code>。只凭版本、指纹、CVE 匹配，不能记成已确认漏洞。</li>
+<li><strong>很多“新发现”其实是旧类型</strong>：未知目标上的 SQL 注入、越权、配置错误，对这个目标是新的，对整个行业往往不是 0day。</li>
+<li><strong>真正的 0day 更难</strong>：逻辑漏洞、竞态、复杂利用链，需要长时间观察、组合和证伪。步数、超时、上下文长度都会截断探索。</li>
+<li><strong>没有专门的 0day 判定</strong>：系统记录的是 finding 和证据，不会自动证明“全世界都还不知道这个问题”。</li>
+</ul>
+<p>所以更准确的说法是：</p>
+<ul>
+<li>MSF &#x2F; Xray：<strong>已知问题检测器</strong>，强在稳定、可重复，弱在库外问题。</li>
+<li>ARTEX：<strong>开放式探索系统</strong>，有机会碰到库外问题，但结果不稳定，也经常把“这个目标上的新洞”和“真正的 0day”混在一起。</li>
+</ul>
+<p>它能不能碰到 0day，取决于模型、工具、时间和目标是否把异常暴露出来。它没有一条专门保证挖到 0day 的技术路线。</p>
+<h1 id="可以这么说吗，artex发现的是事件型0day，而不是通用型0day。通用性0day需要靠代码审计，而不是黑盒测试？"><a href="#可以这么说吗，artex发现的是事件型0day，而不是通用型0day。通用性0day需要靠代码审计，而不是黑盒测试？" class="headerlink" title="可以这么说吗，artex发现的是事件型0day，而不是通用型0day。通用性0day需要靠代码审计，而不是黑盒测试？"></a>可以这么说吗，artex发现的是事件型0day，而不是通用型0day。通用性0day需要靠代码审计，而不是黑盒测试？</h1><p>可以这么理解方向，但这句话还不够准确。更稳妥的说法是：</p>
+<p><strong>ARTEX 默认更容易发现「这个目标上的具体问题」，很难直接证明「某个通用产品里存在一个通用 0day」。通用产品级漏洞通常要靠代码审计、版本对比和多实例复现来确认，黑盒测试单独不够。</strong></p>
+<h2 id="你这句话里，对的部分"><a href="#你这句话里，对的部分" class="headerlink" title="你这句话里，对的部分"></a>你这句话里，对的部分</h2><p>ARTEX 的默认工作方式是对着一个任务目标做探索：发请求、看响应、跑命令、把事实写回图谱。任务创建页的示例也是「测试某个站点」。所以它一次跑出来的 finding，天然绑定在<strong>当前这个目标、这次证据</strong>上。</p>
+<p>这类结果更接近你说的「事件型」：</p>
+<ul>
+<li>这个站点的某个接口有越权</li>
+<li>这套部署的某个参数处理有问题</li>
+<li>这个定制业务逻辑能被绕过</li>
+</ul>
+<p>它证明的是「这里现在能复现」，还没有证明「所有安装了某产品的地方都有」。</p>
+<p>通用型 0day 通常还要多几步：确认缺陷在产品代码或通用组件里，确认影响哪些版本，确认不是这台机器的独特配置。这些工作，代码审计往往更直接。</p>
+<h2 id="需要改掉的两个绝对化说法"><a href="#需要改掉的两个绝对化说法" class="headerlink" title="需要改掉的两个绝对化说法"></a>需要改掉的两个绝对化说法</h2><p><strong>1. ARTEX 发现的不都是 0day。</strong><br>它报出来的很多是已知类型问题：注入、越权、弱口令、错误配置。对这个目标是新发现，对行业未必是 0day。系统记录的是 finding 和证据，不会自动判定「这是 0day」。</p>
+<p><strong>2. 通用 0day 并不只靠代码审计，黑盒也不是完全找不到。</strong><br>黑盒测试可以发现通用产品里的未知问题，历史上不少产品漏洞就是先在运行系统上打出来的。黑盒缺的是后半段：看不到完整代码时，很难判断这是产品通病，还是这一处部署的特例。<br>反过来，代码审计也不只服务于通用漏洞。定制系统的源码审计，照样能找出只属于这一家的问题。模糊测试、补丁对比、多版本复现，也都能参与通用漏洞确认。</p>
+<h2 id="放到-ARTEX-上"><a href="#放到-ARTEX-上" class="headerlink" title="放到 ARTEX 上"></a>放到 ARTEX 上</h2><p>ARTEX 默认是黑盒 &#x2F; 灰盒探索系统，不是专门的代码审计平台。Worker 虽然能 <code>Read</code> 文件，新建任务时也可以上传文件给它打开，但那只是「如果代码已经在手里，它可以读」，不是一套完整的白盒审计流程。</p>
+<p>所以更准确的表述是：</p>
+<ul>
+<li>ARTEX 擅长在具体目标上发现并验证问题，产出的是<strong>针对该目标的可复现证据</strong>。</li>
+<li>它有机会碰到未知问题，但默认结论停在「这个目标上成立」。</li>
+<li>要把它上升成通用 0day，还需要代码、版本范围和其他实例上的复现。这一步通常靠审计和对照验证，单靠一次黑盒任务不够。</li>
+</ul>
+<h1 id="artex和使用让ai-agent调用进行渗透的优劣在哪里？"><a href="#artex和使用让ai-agent调用进行渗透的优劣在哪里？" class="headerlink" title="artex和使用让ai agent调用进行渗透的优劣在哪里？"></a>artex和使用让ai agent调用进行渗透的优劣在哪里？</h1><p>ARTEX 本身就是「让 AI agent 调用工具去做测试」。它和直接开一个通用 agent、让它自己敲命令，差别在外面那层流程。</p>
+<p><strong>ARTEX 多出来的部分</strong></p>
+<ul>
+<li>规划者和执行者分开。规划者根据已有事实派下一步，执行者只做当前这一条。</li>
+<li>资产图和探索图把域名、接口、已验证事实记下来，下一轮不用从头猜。</li>
+<li>确认问题要有本次真实触发的请求、响应或命令输出。只凭版本号对上 CVE，不能记成已确认。</li>
+<li>后面还有写报告和复测。</li>
+</ul>
+<p>这些是它比「一个会聊天的模型加一个终端」稳的地方。同一目标扫第二遍时，图谱能减少重复劳动，证据门槛能压住一部分误报。</p>
+<p><strong>通用 agent 直接调用的长处</strong></p>
+<ul>
+<li>人可以随时改方向，适合已经知道要查哪一块的时候。</li>
+<li>没有固定的规划循环，临时加一个脚本、看一段日志，路径更短。</li>
+<li>上下文里如果人一直盯着，模型跑偏时人能立刻停。</li>
+</ul>
+<p>短处也在这里：做过什么、排除过什么，全靠对话记忆。对话一长就丢。模型也容易把「看起来像」写成「已经确认」。</p>
+<p><strong>两边共有的限制</strong></p>
+<ul>
+<li>上限是模型。会漏，也会把正常报错当成问题。</li>
+<li>能跑哪些命令，取决于这台机器上装了什么、当前用户有什么权限。文章里写的是：本机有 Metasploit 时，Worker 可以通过命令行调用它；ARTEX 没有做工具白名单。</li>
+<li>一次任务证明的是「这个目标上能复现」。要判断是不是某个产品的通用缺陷，还要看代码、版本和其他实例。</li>
+<li>步数、超时、上下文长度会截断探索。逻辑问题和长利用链尤其容易停在半路。</li>
+<li>结果不稳定。同一目标跑两次，路径和结论可以不一样。</li>
+<li>权限和拦截规则如果松，agent 能做的事就超出「观察和验证」。文章里的韩国案例，写的就是工具被拿去打真实系统。</li>
+</ul>
+<p>所以选型可以按任务看：要连续探索、留证据、事后能复盘，用 ARTEX 这层图谱和确认门槛。目标已经很窄、需要人逐步判断，通用 agent 加人工盯着更直接。两种都替代不了授权范围、操作留痕，以及人对「已确认」的复核。</p>
+<h1 id="artex的限制"><a href="#artex的限制" class="headerlink" title="artex的限制"></a>artex的限制</h1><p>感觉artex和strix这种工具的限制在于道德墙吧。如果连靶机都不渗透，那么这个工具相当于没有用。如果渗透真实网站，那么就代表用来犯罪。企业作为要合法经营的，ai必然会限制模型的能力。artex的限制在哪里？</p>
+<p>不能这么概括。ARTEX 的限制不只是一层「道德墙」，而且「靶机都不能测」和「测真实网站就是犯罪」这两个前提也不成立。</p>
+<p>合法渗透看的是<strong>有没有授权、测的是谁的系统</strong>。自己的靶场、隔离实验环境、书面授权范围内的系统，和企业内部授权测试，属于正常安全工作。未经允许去测别人的网站，才是违法问题。靶机渗透本身有用，也合法。</p>
+<p>ARTEX 自己的限制，大致分成四层。</p>
+<h2 id="1-作者写在-README-里的使用限制"><a href="#1-作者写在-README-里的使用限制" class="headerlink" title="1. 作者写在 README 里的使用限制"></a>1. 作者写在 README 里的使用限制</h2><p>这份源码的 README 比法律更严：它写明只供个人学习、代码研究和本地技术验证，并禁止对任何线上系统或网站做实际测试，无论是否授权、是否自有资产。</p>
+<p>这是作者附加的使用约定，不是 ARTEX 程序里的技术开关。程序本身并没有做成「只能打靶机」的靶场系统。</p>
+<h2 id="2-产品里真正的技术限制"><a href="#2-产品里真正的技术限制" class="headerlink" title="2. 产品里真正的技术限制"></a>2. 产品里真正的技术限制</h2><p>这些才是它作为工具的硬边界：</p>
+<ul>
+<li><strong>必须先配 LLM。</strong> 你现在这套实例日志里还是 <code>no LLM provider configured</code>，探索引擎是空闲的。没有模型，它几乎只是个控制台。</li>
+<li><strong>能力上限取决于模型。</strong> 它靠模型判断下一步、读响应、决定是否算漏洞。模型会漏、会误报、会在长链路里迷路。</li>
+<li><strong>没有内置漏洞库。</strong> 它不像 Xray &#x2F; MSF 那样靠现成 PoC 稳定复现已知问题，所以结果不稳定。</li>
+<li><strong>确认门槛高。</strong> 只有真实触发并留下证据，才能记成 finding。这能减少胡报，也会让很多嫌疑停在「未确认」。</li>
+<li><strong>运行预算有限。</strong> Agent 有轮次和时长限制，复杂问题可能还没走完就被截断。</li>
+<li><strong>Worker 只做一条意图。</strong> 方向对不对，很大程度取决于 planner 有没有派准。</li>
+<li><strong>工具面等于本机环境。</strong> 没装的工具它用不了；装了的命令它可能调用，但默认拦截会挡住部分破坏性操作。</li>
+<li><strong>授权范围校验并不硬。</strong> 源码里原来的 RoE 授权范围机制已经去掉。现在更多靠任务描述里的约束、拦截规则和模型自觉，程序不会自动保证「只打授权目标」。</li>
+</ul>
+<p>所以它不是「因为道德所以完全不能干活」，而是「能探索，但不稳定、不保证、也不自动守住授权边界」。</p>
+<h2 id="3-模型服务商的安全策略"><a href="#3-模型服务商的安全策略" class="headerlink" title="3. 模型服务商的安全策略"></a>3. 模型服务商的安全策略</h2><p>如果你用的是商业模型 API，服务商可能拒绝或弱化某些攻击性请求。这是模型接口层的限制，和 ARTEX 自己的代码不是同一层。本地换一个审查更松的模型，产品流程还在，但判断质量、稳定性和合规责任都会变。企业要合法经营，通常会同时受法律、合同、模型服务条款约束，不只是「AI 把能力关掉」这么简单。</p>
+<h2 id="4-法律和责任"><a href="#4-法律和责任" class="headerlink" title="4. 法律和责任"></a>4. 法律和责任</h2><p>无论工具怎么设计，未经授权测试他人系统都有法律风险。README 也写了责任由使用者承担。企业场景里，真正有用的前提是：范围书面确认、只测授权资产、保留审批和证据。ARTEX 目前并没有把这件事做成强制技术门禁。</p>
+<hr>
+<p>更准确的结论是：</p>
+<p>ARTEX 的核心限制是 <strong>模型能力、证据门槛、运行预算、工具环境和授权边界不硬</strong>。<br>「道德墙」只是其中一层，而且主要来自作者声明和模型服务商策略。<br>它不是因为不能碰靶机所以没用，也不是因为能碰网站就等于犯罪。它有没有用，取决于你是否在合法授权范围内，以及模型能不能把一次探索做成可复现的结论。</p>
+<h1 id="artex-MCP-server"><a href="#artex-MCP-server" class="headerlink" title="artex - MCP server"></a>artex - MCP server</h1><p>artex里面<br>MCP<br>外部 MCP 工具服务器 · 按 Agent 授权可见<br>这是什么意思</p>
+<p>这句话的意思是：ARTEX 可以把<strong>外面的工具服务</strong>接进来，并且<strong>不是所有 Agent 都能用</strong>，要按角色单独勾选授权。</p>
+<h2 id="MCP-是什么"><a href="#MCP-是什么" class="headerlink" title="MCP 是什么"></a>MCP 是什么</h2><p>MCP 是 Model Context Protocol，一种让 AI Agent 调用外部工具的标准接口。一个 MCP 服务器会对外提供一组工具，比如浏览器操作、查资料、调某个平台 API。</p>
+<p>ARTEX 自己已经有 Bash、读写文件、写图谱这些内置工具。MCP 页是用来<strong>额外接入外部工具服务器</strong>的，所以叫「外部 MCP 工具服务器」。</p>
+<h2 id="「按-Agent-授权可见」是什么意思"><a href="#「按-Agent-授权可见」是什么意思" class="headerlink" title="「按 Agent 授权可见」是什么意思"></a>「按 Agent 授权可见」是什么意思</h2><p>ARTEX 里有多个 Agent，例如 planner、worker、mainagent。你添加一个 MCP 之后，还要在卡片上勾选哪些 Agent 能看见它。</p>
+<ul>
+<li>勾了 worker：worker 执行任务时可以调用这个 MCP 的工具</li>
+<li>没勾 planner：planner 就看不到、也调不到这些工具</li>
+<li>一个都没勾：这个 MCP 即使开着，默认也不会给 Agent 用</li>
+</ul>
+<p>这是为了控制权限。外部工具往往能力很强，不必让每个角色都能用。</p>
+<p>还有一种例外：如果某个 Skill 声明了自己依赖某个 MCP，那么能看到这个 Skill 的 Agent，也可能在加载该 Skill 后用到对应 MCP。</p>
+<h2 id="在页面上你会看到什么"><a href="#在页面上你会看到什么" class="headerlink" title="在页面上你会看到什么"></a>在页面上你会看到什么</h2><ol>
+<li>点「添加 MCP」</li>
+<li>选连接方式：<ul>
+<li><code>stdio</code>：在本机启动一个 MCP 进程</li>
+<li><code>http</code>：连远程 Streamable HTTP 服务</li>
+<li><code>sse</code>：连旧版 SSE 服务</li>
+</ul>
+</li>
+<li>保存后，ARTEX 会去发现这个服务器提供了哪些工具</li>
+<li>打开启用开关，再勾选允许使用的 Agent</li>
+</ol>
+<p>接上之后，这些外部工具会以 <code>mcp__服务器名__工具名</code> 的形式出现在对应 Agent 的工具列表里。</p>
+<p>一句话：这页是给 ARTEX 外挂工具用的；「按 Agent 授权可见」就是决定 planner、worker 这些角色里，谁有权使用这些外挂工具。</p>
+<h1 id="为什么还要外部-MCP"><a href="#为什么还要外部-MCP" class="headerlink" title="为什么还要外部 MCP"></a>为什么还要外部 MCP</h1><p>本机 Kali 不是 MCP 服务器。Worker 用 Kali 上的 <code>nmap</code>、<code>curl</code>、<code>msfconsole</code>，走的是内置 <code>Bash</code>，不经过 MCP。</p>
+<h2 id="为什么还要外部-MCP-1"><a href="#为什么还要外部-MCP-1" class="headerlink" title="为什么还要外部 MCP"></a>为什么还要外部 MCP</h2><p><code>Bash</code> 能跑本机命令，但有些能力不适合只靠敲命令：</p>
+<ul>
+<li>工具需要固定的参数结构，而不是让模型自己拼一段 shell</li>
+<li>工具在另一台机器或云服务上，本机根本没有这个程序</li>
+<li>工具要保持会话，比如浏览器一直开着、点页面、读页面结构</li>
+<li>你只想让某个 Agent 用，不想让所有角色都能跑</li>
+</ul>
+<p>MCP 就是这种外挂接口。ARTEX 连上一个 MCP 服务器后，会把它提供的工具变成 <code>mcp__服务器名__工具名</code>，再按 Agent 授权谁能调用。</p>
+<p>所以 MCP 不是用来替代 Kali，而是用来接 <strong>Kali 命令行覆盖不了、或者不想直接开放 Bash 的工具</strong>。</p>
+<h2 id="Kali-和-MCP-的关系"><a href="#Kali-和-MCP-的关系" class="headerlink" title="Kali 和 MCP 的关系"></a>Kali 和 MCP 的关系</h2><table>
+<thead>
+<tr>
+<th></th>
+<th>是什么</th>
+<th>Agent 怎么用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>本机 Kali</td>
+<td>ARTEX 跑在上面的操作系统</td>
+<td>直接 <code>Bash</code> 执行已安装的程序</td>
+</tr>
+<tr>
+<td>MCP 服务器</td>
+<td>单独的工具服务，说 MCP 协议</td>
+<td>调用它暴露出来的结构化工具</td>
+</tr>
+</tbody></table>
+<p>Kali 只是运行环境。MCP 服务器可以装在这台 Kali 上，也可以在别的机器上。</p>
+<p>ARTEX 启动时会预置一个名叫 <code>browser</code> 的 MCP：用 <code>npx @playwright/mcp</code> 在本机起一个浏览器工具进程。它默认是关闭的。日志里的「browser MCP 已移除捕获代理配置」只是在调整这个预置项，不代表整台 Kali 变成了 MCP 服务器。</p>
+<p>一句话：Kali 是 Agent 的本地命令环境；MCP 是额外接进来的工具服务。本机命令不必绕 MCP，浏览器、远程平台这类能力才需要。</p>
 
             </div>
             <hr>
