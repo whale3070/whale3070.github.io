@@ -1,0 +1,570 @@
+
+
+  <!DOCTYPE html>
+  <html lang="zh-CN" data-default-color-scheme=&#34;dark&#34; >
+  <style>
+    .text1
+    {
+    text-shadow: 0px 0px 2px #f2f3f2;
+    }
+    </style>
+
+  <script>
+    // 强制内网 IP 识别为安全上下文
+    if (window.location.hostname !== 'localhost' && window.location.protocol === 'http:') {
+        // 尝试手动映射 crypto 属性
+        if (!window.crypto.subtle && window.crypto.webkitSubtle) {
+            window.crypto.subtle = window.crypto.webkitSubtle;
+        }
+    }
+    
+    // 终极补丁：如果还是没有 subtle，则创建一个占位符避免报错
+    // 提示：这通常能解决加载报错，但如果插件强依赖原生加密，建议执行下面的“降级”预判
+    if (!window.isSecureContext) {
+        console.warn('当前环境非安全上下文，正在尝试兼容内网加密解密...');
+    }
+</script>
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/null">
+  <link rel="icon" type="image/png" href="/null">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="description" content="">
+  <meta name="author" content="John Doe">
+  <meta name="keywords" content="">
+  <title>什么是 vLLM - whale3070&#39;s blog</title>
+
+  <link  rel="stylesheet" href="/css/bootstrap.min.css" />
+
+
+  <link  rel="stylesheet" href="/css/github-markdown.min.css" />
+  <link  rel="stylesheet" href="/lib/hint/hint.min.css" />
+
+  
+    
+    
+      
+      <link  rel="stylesheet" href="/js/styles/github-gist.min.css" />
+    
+  
+
+  
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_ba1fz6golrf.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_kmeydafke9r.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+<!-- 自定义样式保持在最底部 -->
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    var CONFIG = {"hostname":"whale3070.github.io","root":"/","version":"1.8.7","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":false},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"right","visible":"hover","icon":""},"progressbar":{"enable":false,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"copy_btn":true,"image_zoom":{"enable":false},"toc":{"enable":true,"headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":false,"onlypost":false},"web_analytics":{"enable":false,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null}}};
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<!-- SCRIPTS -->
+
+
+<script  src="/js/jquery.min.js" ></script>
+<script  src="/js/bootstrap.min.js" ></script>
+<script  src="/js/debouncer.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+<!-- Plugins -->
+
+
+
+
+  
+
+
+
+  <script  src="/js/tocbot.min.js" ></script>
+
+
+
+
+
+  <script  src="/js/anchor.min.js" ></script>
+
+
+
+  <script defer src="/js/clipboard.min.js" ></script>
+
+
+
+
+
+
+
+
+  <script  src="/js/local-search.js" ></script>
+  <script>
+    (function () {
+      var path = "/local-search.xml";
+      var inputArea = document.querySelector("#local-search-input");
+      inputArea.onclick = function () {
+        searchFunc(path, 'local-search-input', 'local-search-result');
+        this.onclick = null
+      }
+    })()
+  </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- 主题的启动项 保持在最底部 -->
+<script  src="/js/boot.js" ></script>
+
+
+<link rel="stylesheet" href="/pagefind/pagefind-ui.css">
+
+<div id="search" class="pagefind-search"></div>
+
+<script src="/pagefind/pagefind-ui.js"></script>
+<script>
+  window.addEventListener("DOMContentLoaded", () => {
+    if (!window.PagefindUI) {
+      console.error("PagefindUI not found. Check /pagefind/pagefind-ui.js");
+      return;
+    }
+    new PagefindUI({
+      element: "#search",
+      showSubResults: true
+    });
+  });
+</script>
+
+
+
+    <body>
+      <header style="height: 70vh;">
+        <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand"
+       href="/">&nbsp;<strong>InfoSec learning</strong>&nbsp;</a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                首页
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                归档
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                分类
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                关于
+              </a>
+            </li>
+          
+        
+		<li class="nav-item">
+          <a class="nav-link" href="/nav/">
+            <i class="iconfont icon-category-fill"></i>
+            <span>导航</span>
+          </a>
+        </li>
+		<li class="nav-item">
+          <a class="nav-link" href="/thought-map/">
+            <i class="iconfont icon-planet"></i>
+            <span>思想星系</span>
+          </a>
+        </li>
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" data-toggle="modal" data-target="#modalSearch">&nbsp;<i
+                class="iconfont icon-search"></i>&nbsp;</a>
+          </li>
+        
+        
+          
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+          <div class="banner" id="banner" false
+            style="background: url('/img/default.png') no-repeat center center;
+              background-size: cover;">
+              <div class="full-bg-img">
+                <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+                  <div class="page-header text-center fade-in-up">
+                    <span class="h2 text1" id="subtitle" title="什么是 vLLM">
+                      
+                        什么是 vLLM
+                      
+                    </span>
+        
+                    
+                      <div class="mt-3">
+  
+  
+    <span class="post-meta">
+      <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+      <time datetime="2026-12-24 18:24" pubdate>
+        2026年12月24日 晚上
+      </time>
+    </span>
+  
+</div>
+
+<div class="mt-1">
+  
+    
+    <span class="post-meta mr-2">
+      <i class="iconfont icon-chart"></i>
+      2.5k 字
+    </span>
+  
+
+  
+    
+    <span class="post-meta mr-2">
+      <i class="iconfont icon-clock-fill"></i>
+      
+      
+      26
+       分钟
+    </span>
+  
+
+  
+  
+</div>
+
+                    
+                  </div>
+                    
+                  </div>
+                  
+                </div>
+              </div>
+          </div>
+      </header>
+
+      <main>
+        
+          
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="d-none d-lg-block col-lg-2"></div>
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div class="py-5" id="board">
+          <article class="post-content mx-auto" data-pagefind-body>
+            <h1 style="display: none">什么是 vLLM</h1>
+            
+            <div class="markdown-body">
+              <p>原文：<a target="_blank" rel="noopener" href="https://www.redhat.com/en/topics/ai/what-is-vllm">What is vLLM?</a><br>作者：Red Hat<br>发布时间：2026 年 5 月 12 日</p>
+<p>下面是全文中译，方便直接阅读。</p>
+<h2 id="什么是-vLLM？"><a href="#什么是-vLLM？" class="headerlink" title="什么是 vLLM？"></a>什么是 vLLM？</h2><p>vLLM 是 virtual large language model（虚拟大语言模型）的缩写。它是一套由 vLLM 社区维护的开源代码库，用来帮助大语言模型（LLM）更高效、更大规模地完成计算。</p>
+<p>vLLM 同时包含两部分：推理服务器（负责管理网络流量）和推理引擎（负责尽量提高计算速度）。它通过 PagedAttention 算法更充分地利用 GPU 显存，从而加快生成式 AI 应用的输出。</p>
+<p>vLLM 的总体目标，是尽量提高吞吐量（每秒处理的 token 数），以便同时服务很多用户。</p>
+<h2 id="vLLM-是怎么工作的？"><a href="#vLLM-是怎么工作的？" class="headerlink" title="vLLM 是怎么工作的？"></a>vLLM 是怎么工作的？</h2><p>要理解 vLLM 的价值，先要明白推理服务器是做什么的，以及大语言模型本身是怎么运转的。弄清这两点之后，才能看懂 vLLM 如何提升现有语言模型的性能。</p>
+<h3 id="什么是推理服务器？"><a href="#什么是推理服务器？" class="headerlink" title="什么是推理服务器？"></a>什么是推理服务器？</h3><p>推理服务器是一种软件，帮助 AI 模型根据已有训练做出新的结论。它把输入请求送进机器学习模型，再把输出返回给调用方。</p>
+<p><strong>为什么要关心推理</strong></p>
+<p>“推理”就是根据证据得出结论。你看见朋友家客厅的灯亮着，但没有看见人，你可能会推断他在家，只是没有绝对证据。</p>
+<p>语言模型同样没有关于某个词或短语含义的绝对证据（它只是一段软件），所以它把训练结果当作证据。它根据数据做一系列计算，最后生成一个结论。就像你根据“灯灭了”推断朋友出门了一样。</p>
+<h3 id="大语言模型用数学做结论"><a href="#大语言模型用数学做结论" class="headerlink" title="大语言模型用数学做结论"></a>大语言模型用数学做结论</h3><p>大语言模型在训练时，是通过数学计算来学习的。它生成回答（也就是推理）时，同样是在做一系列概率计算，本质上还是数学。</p>
+<p>模型要理解你的请求，就得知道词语之间如何关联、如何互相搭配。它不像人那样靠语义和语言来推理，而是靠数学来“推理”。</p>
+<p>当一个大语言模型每天要回答数百万用户时，计算量非常大。应用在线运行时，要把这些计算同时处理完并不容易。因为按传统做法，运行大语言模型很快就会吃掉大量内存。</p>
+<p>vLLM 的架构还在持续升级，目标是继续提高内存和速度这类资源的使用效率。</p>
+<h2 id="vLLM-用-PagedAttention-更高效地处理计算"><a href="#vLLM-用-PagedAttention-更高效地处理计算" class="headerlink" title="vLLM 用 PagedAttention 更高效地处理计算"></a>vLLM 用 PagedAttention 更高效地处理计算</h2><p>一篇标志性研究《Efficient Memory Management for Large Language Model Serving with PagedAttention》（用 PagedAttention 为大语言模型服务做高效内存管理）指出：现有的大语言模型内存管理系统，并没有用最有效的方式组织计算。PagedAttention 是 vLLM 提出的一种内存管理技术，思路来自操作系统里的虚拟内存和分页机制。</p>
+<p>这项研究注意到，键值缓存（KV cache，可以理解为大语言模型的短期记忆）在吞吐过程中会不断变大和缩小，并给出 vLLM 作为方案，用更稳定的方式管理空间和算力。</p>
+<p>简单说，vLLM 相当于一套指令，推动 KV cache 通过持续“批处理”用户请求来走捷径。</p>
+<p>继续往下之前，先把 KV cache 和 continuous batching（连续批处理）说清楚。</p>
+<h3 id="什么是-KV-cache？"><a href="#什么是-KV-cache？" class="headerlink" title="什么是 KV cache？"></a>什么是 KV cache？</h3><p>KV 是 key value 的缩写，意思是键值。它指的是大语言模型如何给一个词或短语赋予含义。比如菜单上的键值：薯条（key，键）的价格是 3.99 美元（value，值）。收银员录入一份薯条时，这个“键”对应的“值”就是 3.99 美元。大语言模型处理 KV 的方式类似：它在缓存里保存每个键（或 token）对应的值。</p>
+<p>Cache 指短期存储。可以类比个人电脑：机器变慢时，常见做法是“清理缓存”，腾出空间，让后续处理更快。</p>
+<h3 id="什么是连续批处理？"><a href="#什么是连续批处理？" class="headerlink" title="什么是连续批处理？"></a>什么是连续批处理？</h3><p>连续批处理是一种同时处理多个查询的技术，目的是提高整体处理效率。</p>
+<p>设想这样一个场景：聊天机器人每分钟收到成千上万条查询，其中很多问题很像，比如“印度的首都是哪里？”和“爱尔兰的首都是哪里？”。这两条查询都包含“……的首都是哪里”这串 token（词）。大语言模型要做大量计算，才能理解这串文字的意思。</p>
+<p>有了 vLLM，聊天机器人可以把这串 token（“……的首都是哪里”）放进短期记忆（KV cache），只发一次“翻译请求”，而不是拆成两次分别计算。</p>
+<p>换句话说，vLLM 让 KV cache 保留记忆，给和新近算过的内容相似的新查询走捷径，而不必每次都从头生成。把相似查询的计算放进同一批处理，而不是一条条单独算，就能提高吞吐量，并优化内存分配。</p>
+<p>vLLM 还能优化内存，扩大 token 容量，从而支持更大的批次和长上下文任务。</p>
+<h2 id="vLLM-能给组织带来什么？"><a href="#vLLM-能给组织带来什么？" class="headerlink" title="vLLM 能给组织带来什么？"></a>vLLM 能给组织带来什么？</h2><p>在大语言模型应用所需硬件价格很高的市场里，vLLM 让组织能够“用更少的资源做更多的事”。</p>
+<p>要做出成本可控、又足够可靠的大语言模型服务，需要大量算力、能源和专门的运维能力。这些门槛让许多组织用不上可定制、可部署、也更重视安全的 AI，也让想建设主权 AI 系统的机构面临很大障碍。</p>
+<p>vLLM 以及它所基于的 PagedAttention 算法，就是要通过更高效地使用支撑 AI 工作负载的硬件，来应对这些问题。</p>
+<h3 id="vLLM-的好处"><a href="#vLLM-的好处" class="headerlink" title="vLLM 的好处"></a>vLLM 的好处</h3><p>把 vLLM 用作大语言模型的推理服务器，通常有这些好处：</p>
+<ul>
+<li><strong>响应更快</strong>：有测算认为，和常用的开源库 Hugging Face Transformers 相比，vLLM 的吞吐量（大语言模型能处理多少数据）最高可提升到 24 倍。</li>
+<li><strong>硬件成本更低</strong>：资源用得更有效，处理大语言模型所需的 GPU 就更少。对参数量达到数千亿的超大模型，vLLM 也能帮助维持效率。它还可以和分布式推理等技术一起用，尽量发挥现有硬件，压低成本。</li>
+<li><strong>更容易扩展</strong>：vLLM 通过组织虚拟内存，让 GPU 能同时处理更多用户请求。这对智能体（agentic）AI 应用尤其重要，因为完成一个多步骤任务，往往要同时处理许多请求。</li>
+<li><strong>数据隐私更好</strong>：用 vLLM 自己托管大语言模型，比使用 ChatGPT 这类第三方服务，更能掌控数据隐私和数据用途。</li>
+<li><strong>开源创新</strong>：社区持续维护 vLLM，代码可以不断改进。用户能查看和修改代码，开发者也可以按自己的需要自由使用。</li>
+</ul>
+<h2 id="为什么-vLLM-正在成为提升大语言模型性能的标准做法"><a href="#为什么-vLLM-正在成为提升大语言模型性能的标准做法" class="headerlink" title="为什么 vLLM 正在成为提升大语言模型性能的标准做法"></a>为什么 vLLM 正在成为提升大语言模型性能的标准做法</h2><p>vLLM 面向那些需要把服务器性能尽量榨干、并部署可靠可扩展应用的开发者。对准备进入大规模生产的团队来说，vLLM 提供了稳定、高效地大规模 serving 大语言模型所需的基础。</p>
+<p>PagedAttention 是 vLLM 最核心的算法，但 vLLM 并不只有这一项能力。它还能提供这些性能优化：</p>
+<ul>
+<li><strong>PyTorch Compile &#x2F; CUDA Graph</strong>：优化 GPU 内存使用。</li>
+<li><strong>量化（Quantization）</strong>：减少运行模型所需的内存空间。</li>
+<li><strong>张量并行（Tensor parallelism）</strong>：把计算拆到多块 GPU 上一起做。</li>
+<li><strong>投机解码（Speculative decoding）</strong>：先用较小的模型预测 token，再用较大的模型核对这些预测，从而加快文本生成。</li>
+<li><strong>Flash Attention</strong>：提高 Transformer 模型的计算效率。</li>
+</ul>
+<p>除了这些优化能力，vLLM 本身也比较灵活，这也是它越来越流行的原因。它既能跑小模型，也能跑大模型，并能接入常见模型和框架。再加上开源，代码透明、可定制，修 bug 也更快。</p>
+<h3 id="vLLM-和-llm-d"><a href="#vLLM-和-llm-d" class="headerlink" title="vLLM 和 llm-d"></a>vLLM 和 llm-d</h3><p>llm-d 是一个开源框架，建立在 vLLM 的能力之上，并把它进一步整合起来。它相当于一套做分布式推理的配方，用来应对大语言模型不断增长的资源需求。</p>
+<p>可以这样理解：如果说 vLLM 解决的是速度，llm-d 解决的是协调。两者配合，可以把流量更聪明地路由到模型上，让处理尽可能又快又省。</p>
+<h2 id="为什么-vLLM-开源社区这么活跃？"><a href="#为什么-vLLM-开源社区这么活跃？" class="headerlink" title="为什么 vLLM 开源社区这么活跃？"></a>为什么 vLLM 开源社区这么活跃？</h2><p>vLLM 抓住了 GPU 利用率这个核心问题：它能降低每个 token 的成本，在大规模场景下保持延迟稳定，并且采用开放、可迁移的部署方式。</p>
+<p>所以 vLLM 社区一直很活跃。贡献者包括 Hugging Face、加州大学伯克利分校、NVIDIA、Red Hat 等许多团队。社区持续在这个开源项目里提出问题、改进软件。</p>
+<p>它对主流模型和加速器提供 Day 0 支持，工业界和学术界都比较容易上手。</p>
+<p>到 2026 年初，GitHub 社区的规模大致是：</p>
+<ul>
+<li>超过 50 万块 GPU 全天候部署</li>
+<li>支持 200 多种加速器</li>
+<li>支持 500 多种模型架构</li>
+<li>超过 2200 名独立贡献者</li>
+</ul>
+<p>Red Hat AI 通过基于 vLLM 的推理服务器，提供快速、灵活、高效的推理能力。它把模型和你的数据可靠地连起来，在同一个平台上完成专用智能体的定制和开发。这些产品建立在开源基础上，让使用者可以端到端掌控 AI 工作流，并且按任意规模扩展。</p>
+
+            </div>
+            <hr>
+            <div>
+              <div class="post-metas mb-3">
+                
+                
+                  <div class="post-meta">
+                    <i class="iconfont icon-tags"></i>
+                    
+                      <a class="hover-with-bg" href="/tags/AI/">AI</a>
+                    
+                  </div>
+                
+              </div>
+              
+              
+                <div class="post-prevnext">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/2026/12/24/3661071245.html">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">什么是机器学习</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/12/24/441829050.html">
+                        <span class="hidden-mobile">我的第三次转型</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+
+            <div id="custom-recommendations" style="margin-top: 4rem; border-top: 1px dashed var(--sec-text-color); padding-top: 2rem; display: none;">
+              <div class="row">
+                <div class="col-md-6 mb-4">
+                  <h5 style="color: #00ffcc; font-weight: bold;"><i class="iconfont icon-link-fill"></i> 同题延伸</h5>
+                  <ul id="reco-similar" style="font-size: 0.9rem; list-style: none; padding-left: 0; margin-top: 1rem;"></ul>
+                </div>
+                <div class="col-md-6 mb-4">
+                  <h5 style="color: #ff9900; font-weight: bold;"><i class="iconfont icon-process"></i> 反直觉跳转</h5>
+                  <ul id="reco-divergent" style="font-size: 0.9rem; list-style: none; padding-left: 0; margin-top: 1rem;"></ul>
+                </div>
+              </div>
+            </div>
+
+          </article>
+        </div>
+      </div>
+    </div>
+    
+      <div class="d-none d-lg-block col-lg-2 toc-container" id="toc-ctn">
+        <div id="toc">
+  <p class="toc-header"><i class="iconfont icon-list"></i>&nbsp;目录</p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+      </div>
+    
+  </div>
+</div>
+
+
+
+<script>
+  (function() {
+    const currentTitle = "什么是 vLLM"; 
+    fetch('/recommendations.json')
+      .then(res => res.json())
+      .then(data => {
+        const recos = data[currentTitle];
+        if (recos && (recos.similar.length > 0 || recos.divergent.length > 0)) {
+          document.getElementById('custom-recommendations').style.display = 'block';
+          
+          const renderList = (id, list, hoverColor) => {
+            const el = document.getElementById(id);
+            list.forEach(item => {
+              const li = document.createElement('li');
+              li.style.marginBottom = '12px';
+              li.innerHTML = `<a href="${item.url}" style="color: var(--text-color); text-decoration: none; border-bottom: 1px solid transparent; transition: all 0.2s;">
+                 · ${item.title}
+              </a>`;
+              const a = li.querySelector('a');
+              a.onmouseover = () => { a.style.color = hoverColor; a.style.borderBottom = `1px solid ${hoverColor}`; };
+              a.onmouseout = () => { a.style.color = 'var(--text-color)'; a.style.borderBottom = '1px solid transparent'; };
+              el.appendChild(li);
+            });
+          };
+
+          renderList('reco-similar', recos.similar, '#00ffcc');
+          renderList('reco-divergent', recos.divergent, '#ff9900');
+        }
+      })
+      .catch(err => {
+        console.log('Recommendation system skipped or file not found.');
+      });
+  })();
+</script>
+            
+
+                
+                  <a id="scroll-top-button" href="#" role="button">
+                    <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+                  </a>
+                  
+
+                    
+                      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v"
+                 for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+                        
+
+                          
+      </main>
+
+      <footer class="text-center mt-5 py-3">
+  <div class="footer-content">
+     <a href="https://whale3070.github.io/" target="_blank" rel="nofollow noopener"><span>Whale3070</span></a> 
+  </div>
+  
+  <div class="statistics">
+    
+    
+
+    
+  </div>
+
+
+  
+
+  
+</footer>
+<link href="/pagefind/pagefind-ui.css" rel="stylesheet">
+  <script src="/pagefind/pagefind-ui.js"></script>
+  <style>
+    /* 搜索框配色适配 */
+    #search { margin-top: 2rem; }
+    [data-user-color-scheme='dark'] .pagefind-ui {
+      --pagefind-ui-primary: #eeeeee;
+      --pagefind-ui-text: #eeeeee;
+      --pagefind-ui-background: #151515;
+      --pagefind-ui-border: #333;
+    }
+  </style>
+  <!-- 引入自定义字体CSS，覆盖Base64内联字体 -->
+  <link rel="stylesheet" href="/css/custom-font.css" type="text/css">
+    </body>
+
+ </html>
